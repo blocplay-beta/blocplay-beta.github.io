@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -7,58 +6,52 @@
 <title>Nouvelle discussion - RizoAI</title>
 <link rel="stylesheet" href="/style.css">
 <link rel="icon" href="/rizo.ico">
-
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#0b0f1a;color:white;font-family:"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;padding:20px}
-.card{width:100%;max-width:440px;background:#111827;border:1px solid #263449;border-radius:18px;padding:28px}
-.logo{text-align:center;font-size:45px}
-h1{text-align:center;font-size:25px;margin:10px 0}
+html,body{margin:0;width:100%;min-height:100%;font-family:"Segoe UI",sans-serif;background:#0b0f1a;color:white}
+body{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:100%;max-width:480px;background:#111827;border:1px solid #263449;border-radius:18px;padding:30px}
+.logo{text-align:center;font-size:50px}
+h1{text-align:center;font-size:27px;margin:10px 0}
 p{text-align:center;color:#94a3b8;font-size:14px;line-height:1.6;margin-bottom:25px}
-input{width:100%;padding:14px;background:#0b1220;border:1px solid #334155;border-radius:10px;color:white;font-size:15px;outline:none;margin-bottom:14px}
+input{width:100%;padding:15px;background:#0b1220;border:1px solid #334155;border-radius:10px;color:white;font-size:15px;outline:none;margin-bottom:14px}
 input:focus{border-color:#3b82f6}
-button{width:100%;padding:14px;border:0;border-radius:10px;background:#2563eb;color:white;font-weight:700;font-size:15px;cursor:pointer}
+button{width:100%;padding:15px;border:0;border-radius:10px;background:#2563eb;color:white;font-weight:700;font-size:15px;cursor:pointer}
 button:hover{background:#1d4ed8}
-.back{display:block;text-align:center;margin-top:18px;color:#94a3b8;text-decoration:none;font-size:13px}
+.back{display:block;text-align:center;margin-top:20px;color:#94a3b8;text-decoration:none;font-size:13px}
+.back:hover{color:white}
 </style>
 </head>
 <body>
-
 <div class="card">
     <div class="logo">🟠</div>
     <h1>Nouvelle discussion</h1>
     <p>Choisis un nom pour ta conversation avec RizoAI. Tu pourras ensuite commencer à discuter.</p>
-
     <input id="chatName" type="text" maxlength="60" placeholder="Nom de la discussion">
-
     <button id="createButton">Créer la discussion</button>
-
-    <a class="back" href="/ia/chat">← Retour aux discussions</a>
+    <a class="back" href="/fr/rizoplay/ai/chat">← Retour aux discussions</a>
 </div>
 
 <script>
-const STORAGE_KEY = "rizoplay_chats";
+const STORAGE_KEY="rizoplay_chats";
+const BASE="/fr/rizoplay/ai/chat";
 
 function getChats(){
     try{
-        const chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        return Array.isArray(chats) ? chats : [];
-    }catch{
-        return [];
-    }
+        const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+        return Array.isArray(data)?data:[];
+    }catch{return []}
 }
 
 function createChat(){
-    const input = document.getElementById("chatName");
-    const name = input.value.trim() || "Nouvelle discussion";
+    const input=document.getElementById("chatName");
+    const name=input.value.trim()||"Nouvelle discussion";
+    const id=Date.now().toString()+Math.random().toString(36).slice(2,7);
 
-    const id = Date.now().toString() + Math.random().toString(36).slice(2,7);
-
-    const chats = getChats();
-
+    const chats=getChats();
     chats.unshift({
-        id:id,
-        name:name,
+        id,
+        name:name.slice(0,60),
         messages:[],
         lastReplies:{},
         createdAt:Date.now(),
@@ -66,16 +59,13 @@ function createChat(){
     });
 
     localStorage.setItem(STORAGE_KEY,JSON.stringify(chats));
-
-    location.href = "/ia/chat/view?id=" + encodeURIComponent(id);
+    location.href=BASE+"/view?id="+encodeURIComponent(id);
 }
 
 document.getElementById("createButton").addEventListener("click",createChat);
-
 document.getElementById("chatName").addEventListener("keydown",event=>{
-    if(event.key === "Enter") createChat();
+    if(event.key==="Enter")createChat();
 });
 </script>
-
 </body>
 </html>
