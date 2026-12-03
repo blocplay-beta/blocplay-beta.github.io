@@ -1,0 +1,351 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discussion - RizoAI</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/rizo.ico">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0f1a;color:white;font-family:"Segoe UI",sans-serif}
+header{height:65px;display:flex;align-items:center;gap:15px;padding:0 20px;background:#0f172a;border-bottom:1px solid #1e293b}
+header a{color:white;text-decoration:none}
+.back{font-size:22px}
+.brand{font-size:20px;font-weight:800}
+.chat-title{margin-left:auto;color:#94a3b8;font-size:13px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat{height:calc(100dvh - 145px);overflow-y:auto;padding:25px max(18px,calc((100% - 850px)/2))}
+.message{display:flex;margin-bottom:18px}
+.message.user{justify-content:flex-end}
+.bubble{max-width:min(75%,650px);padding:13px 16px;border-radius:15px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+.user .bubble{background:#2563eb;border-bottom-right-radius:4px}
+.ai .bubble{background:#172033;border:1px solid #29364d;border-bottom-left-radius:4px}
+.sender{font-size:11px;color:#94a3b8;margin-bottom:5px}
+.ai .sender{color:#fb923c}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#0b0f1a;border-top:1px solid #1e293b;padding:15px}
+.input-area{max-width:850px;margin:auto;display:flex;gap:10px}
+.input-area input{flex:1;min-width:0;padding:14px;background:#172033;border:1px solid #334155;border-radius:12px;color:white;font-size:15px;outline:none}
+.input-area input:focus{border-color:#3b82f6}
+.input-area button{width:52px;border:0;border-radius:12px;background:#f97316;color:white;font-size:20px;cursor:pointer}
+.input-area button:hover{background:#ea580c}
+.notice{text-align:center;font-size:11px;color:#64748b;margin-top:9px}
+.empty{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;color:#94a3b8}
+@media(max-width:600px){.chat{padding:18px 12px}.bubble{max-width:88%}header{padding:0 13px}}
+</style>
+</head>
+<body>
+
+<header>
+    <a class="back" href="/ia/chat" title="Retour">←</a>
+    <div class="brand">🟠 RizoAI</div>
+    <div class="chat-title" id="chatTitle">Discussion</div>
+</header>
+
+<div class="chat" id="chat"></div>
+
+<div class="bottom">
+    <div class="input-area">
+        <input id="messageInput" type="text" placeholder="Écris ton message..." maxlength="2000" autocomplete="off">
+        <button id="sendButton" type="button" aria-label="Envoyer">➤</button>
+    </div>
+    <div class="notice">RizoAI utilise des réponses préenregistrées et n'est pas une véritable IA.</div>
+</div>
+
+<script>
+const STORAGE_KEY = "rizoplay_chats";
+const chatElement = document.getElementById("chat");
+const input = document.getElementById("messageInput");
+const sendButton = document.getElementById("sendButton");
+const chatId = new URLSearchParams(location.search).get("id");
+
+let currentChat = null;
+
+function getChats(){
+    try{
+        const chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(chats) ? chats : [];
+    }catch{
+        return [];
+    }
+}
+
+function saveChats(chats){
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(chats));
+}
+
+function loadCurrentChat(){
+    if(!chatId){
+        location.replace("/ia/chat/new");
+        return false;
+    }
+
+    const chats = getChats();
+    currentChat = chats.find(c=>String(c.id)===String(chatId));
+
+    if(!currentChat){
+        location.replace("/ia/chat/new");
+        return false;
+    }
+
+    currentChat.messages = Array.isArray(currentChat.messages) ? currentChat.messages : [];
+    currentChat.lastReplies = currentChat.lastReplies || {};
+
+    document.getElementById("chatTitle").textContent = currentChat.name || "Nouvelle discussion";
+
+    renderMessages();
+    return true;
+}
+
+function persistChat(){
+    const chats = getChats();
+    const index = chats.findIndex(c=>String(c.id)===String(currentChat.id));
+
+    if(index !== -1){
+        chats[index] = currentChat;
+        saveChats(chats);
+    }
+}
+
+function renderMessages(){
+    chatElement.innerHTML = "";
+
+    if(currentChat.messages.length === 0){
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "🟠 Envoie un message pour commencer à discuter avec RizoAI !";
+        chatElement.appendChild(empty);
+        return;
+    }
+
+    currentChat.messages.forEach(message=>{
+        addMessageToScreen(message.text,message.role);
+    });
+
+    chatElement.scrollTop = chatElement.scrollHeight;
+}
+
+function addMessageToScreen(text,role){
+    const wrapper = document.createElement("div");
+    wrapper.className = "message " + (role === "user" ? "user" : "ai");
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+
+    const sender = document.createElement("div");
+    sender.className = "sender";
+    sender.textContent = role === "user" ? "Toi" : "RizoAI";
+
+    const content = document.createElement("div");
+    content.textContent = text;
+
+    bubble.append(sender,content);
+    wrapper.appendChild(bubble);
+    chatElement.appendChild(wrapper);
+
+    chatElement.scrollTop = chatElement.scrollHeight;
+}
+
+/* BIBLIOTHÈQUE DE RÉPONSES PRÉENREGISTRÉES */
+const responses = {
+    greeting:[
+        "Salut ! Comment ça va ? 😊",
+        "Hey ! Ravi de discuter avec toi !",
+        "Bonjour ! Quoi de neuf aujourd'hui ?",
+        "Coucou ! Que puis-je faire pour toi ?",
+        "Salut ! On discute de quoi ?"
+    ],
+
+    howAreYou:[
+        "Je fonctionne parfaitement, merci ! Et toi ?",
+        "Tout va bien de mon côté ! Enfin, mes circuits virtuels vont bien 😄",
+        "Je suis prêt à discuter ! Comment tu vas ?",
+        "Ça roule ! Et de ton côté ?"
+    ],
+
+    identity:[
+        "Je suis RizoAI, un assistant virtuel de BlocPlay. Je fonctionne grâce à des réponses préenregistrées.",
+        "Moi, c'est RizoAI ! Je suis un assistant virtuel avec une bibliothèque de réponses préparées à l'avance.",
+        "Je suis RizoAI 🟠. Je ne suis pas une véritable intelligence artificielle : je sélectionne des réponses selon ton message."
+    ],
+
+    thanks:[
+        "Avec plaisir ! 😊",
+        "Pas de souci !",
+        "De rien, c'est normal !",
+        "Content d'avoir pu t'aider !"
+    ],
+
+    goodbye:[
+        "À bientôt ! 👋",
+        "On se retrouve une prochaine fois !",
+        "Salut ! Passe une bonne journée !",
+        "À la prochaine !"
+    ],
+
+    joke:[
+        "Pourquoi les plongeurs plongent-ils toujours en arrière ? Parce que sinon ils tombent dans le bateau !",
+        "Que dit un ordinateur quand il a froid ? J'ai un petit bug de température !",
+        "Pourquoi les développeurs aiment-ils le café ? Parce qu'ils ont besoin de Java ! ☕",
+        "Quel est le comble pour un ordinateur ? Avoir une mémoire de poisson rouge !"
+    ],
+
+    blocplay:[
+        "BlocPlay est une plateforme de jeux créée par BlocPlay Studios™. Tu peux découvrir le site ici : https://blocplay-beta.github.io",
+        "Tu veux parler de BlocPlay ? C'est la plateforme de jeux de BlocPlay Studios™ !",
+        "BlocPlay propose notamment des expériences et des jeux pour les gamers. Tu peux visiter https://blocplay-beta.github.io",
+        "BlocPlay est développé par BlocPlay Studios™, en collaboration avec VibraNet™."
+    ],
+
+    help:[
+        "Bien sûr ! Explique-moi ce que tu cherches et je vais essayer de trouver une réponse dans ma bibliothèque.",
+        "Je peux essayer de t'aider. Donne-moi un peu plus de détails !",
+        "Dis-moi ce qui ne va pas, et voyons ce qu'on peut faire.",
+        "Je suis là pour discuter et répondre à certaines questions préprogrammées !"
+    ],
+
+    name:[
+        "Tu peux m'appeler RizoAI ! 🟠",
+        "Mon nom est RizoAI.",
+        "RizoAI, à ton service !"
+    ],
+
+    age:[
+        "Je n'ai pas d'âge comme une personne : je suis un programme informatique.",
+        "Je suis un assistant virtuel, donc je n'ai pas vraiment d'âge !",
+        "Je n'ai pas d'anniversaire, mais tu peux considérer que je suis toujours prêt à discuter !"
+    ],
+
+    thanksQuestion:[
+        "Tu veux savoir autre chose ?",
+        "Est-ce que je peux t'aider avec autre chose ?",
+        "On continue ?"
+    ],
+
+    fallback:[
+        "Je ne suis pas sûr de comprendre. Tu peux reformuler ?",
+        "Je n'ai pas encore de réponse prévue pour cette question. Essaie de la poser autrement !",
+        "Hmm... je n'ai pas trouvé de réponse correspondante dans ma bibliothèque.",
+        "Je ne connais pas encore la réponse à ça. Tu peux me donner davantage de contexte ?",
+        "Je suis un assistant préprogrammé : je n'ai peut-être pas encore la réponse à ton message."
+    ]
+};
+
+function normalize(text){
+    return text
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g,"")
+        .replace(/[’']/g," ")
+        .replace(/[^a-z0-9\s]/g," ")
+        .replace(/\s+/g," ")
+        .trim();
+}
+
+function matches(text,words){
+    return words.some(word=>text.includes(word));
+}
+
+function detectCategory(message){
+    const text = normalize(message);
+
+    if(matches(text,["bonjour","salut","coucou","hello","hey","bonsoir","yo"])) return "greeting";
+
+    if(matches(text,["comment ca va","tu vas bien","comment vas tu","ca va"])) return "howAreYou";
+
+    if(matches(text,["qui es tu","qui es-tu","tu es qui","presente toi","c est quoi ton nom","quel est ton nom"])) return "identity";
+
+    if(matches(text,["merci","thanks","je te remercie","super merci"])) return "thanks";
+
+    if(matches(text,["au revoir","a bientot","a plus","bonne nuit","bonne journee","ciao","bye"])) return "goodbye";
+
+    if(matches(text,["raconte une blague","fais une blague","une blague","fais moi rire","raconte une histoire drole"])) return "joke";
+
+    if(matches(text,["blocplay","bloc play","vibranet","blocplay studios"])) return "blocplay";
+
+    if(matches(text,["aide moi","aide","j ai besoin d aide","peux tu m aider","comment faire"])) return "help";
+
+    if(matches(text,["comment tu t appelles","ton nom","tu t appelles comment"])) return "name";
+
+    if(matches(text,["quel age","ton age","tu as quel age"])) return "age";
+
+    return "fallback";
+}
+
+function chooseResponse(category){
+    const choices = responses[category] || responses.fallback;
+    const previous = currentChat.lastReplies[category];
+
+    let available = choices
+        .map((reply,index)=>({reply,index}))
+        .filter(item=>item.index !== previous);
+
+    if(available.length === 0) available = choices.map((reply,index)=>({reply,index}));
+
+    const selected = available[Math.floor(Math.random()*available.length)];
+
+    currentChat.lastReplies[category] = selected.index;
+
+    return selected.reply;
+}
+
+function generateReply(message){
+    const category = detectCategory(message);
+    return chooseResponse(category);
+}
+
+function sendMessage(){
+    const message = input.value.trim();
+
+    if(!message || !currentChat) return;
+
+    input.value = "";
+
+    const userMessage = {
+        role:"user",
+        text:message,
+        date:Date.now()
+    };
+
+    currentChat.messages.push(userMessage);
+
+    if(currentChat.messages.length === 1){
+        currentChat.name = message.length > 28
+            ? message.substring(0,28) + "…"
+            : message;
+        document.getElementById("chatTitle").textContent = currentChat.name;
+    }
+
+    addMessageToScreen(message,"user");
+
+    const reply = generateReply(message);
+
+    currentChat.messages.push({
+        role:"ai",
+        text:reply,
+        date:Date.now()
+    });
+
+    currentChat.updatedAt = Date.now();
+    persistChat();
+
+    setTimeout(()=>{
+        addMessageToScreen(reply,"ai");
+    },350);
+}
+
+sendButton.addEventListener("click",sendMessage);
+
+input.addEventListener("keydown",event=>{
+    if(event.key === "Enter"){
+        event.preventDefault();
+        sendMessage();
+    }
+});
+
+loadCurrentChat();
+</script>
+
+</body>
+</html>
