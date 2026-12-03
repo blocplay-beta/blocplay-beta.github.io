@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RizoAI</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/rizo.ico">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0f1a;color:white;font-family:"Segoe UI",sans-serif}
+.container{display:flex;min-height:100vh}
+.sidebar{width:280px;background:#0f172a;padding:22px;border-right:1px solid #1e293b}
+.brand{font-size:25px;font-weight:800;margin-bottom:8px}
+.subtitle{color:#94a3b8;font-size:13px;margin-bottom:25px}
+.create-btn{width:100%;padding:13px;background:#2563eb;border:0;border-radius:10px;color:white;font-weight:600;cursor:pointer}
+.create-btn:hover{background:#1d4ed8}
+.section-title{font-size:12px;color:#94a3b8;margin:25px 0 12px;text-transform:uppercase}
+.chat-list{display:flex;flex-direction:column;gap:8px}
+.chat-item{padding:13px;background:#172033;border:1px solid transparent;border-radius:10px;cursor:pointer;overflow:hidden}
+.chat-item:hover{background:#1e293b;border-color:#334155}
+.chat-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-date{font-size:11px;color:#94a3b8;margin-top:5px}
+.empty{color:#94a3b8;font-size:13px;line-height:1.6}
+.main{flex:1;display:flex;align-items:center;justify-content:center;padding:25px;text-align:center}
+.welcome{max-width:520px}
+.logo{font-size:58px;margin-bottom:15px}
+.welcome h1{font-size:34px;margin:0 0 12px}
+.welcome p{color:#94a3b8;line-height:1.7}
+.new-main-btn{margin-top:20px;padding:13px 22px;background:#2563eb;border:0;border-radius:10px;color:white;font-weight:600;cursor:pointer}
+@media(max-width:650px){.container{flex-direction:column}.sidebar{width:100%;border-right:0;border-bottom:1px solid #1e293b}.chat-list{max-height:200px;overflow:auto}.main{min-height:350px}.welcome h1{font-size:27px}}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <aside class="sidebar">
+        <div class="brand">🟠 RizoAI</div>
+        <div class="subtitle">Ton assistant virtuel préprogrammé</div>
+
+        <button class="create-btn" onclick="createChat()">＋ Nouvelle discussion</button>
+
+        <div class="section-title">Mes discussions</div>
+        <div class="chat-list" id="chatList"></div>
+    </aside>
+
+    <main class="main">
+        <div class="welcome">
+            <div class="logo">🟠</div>
+            <h1>Bienvenue sur RizoAI</h1>
+            <p>
+                Discute avec RizoAI, un assistant virtuel qui utilise
+                une bibliothèque de réponses préenregistrées.
+                Il propose plusieurs réponses selon les messages reçus.
+            </p>
+            <button class="new-main-btn" onclick="createChat()">Commencer une discussion</button>
+        </div>
+    </main>
+</div>
+
+<script>
+const STORAGE_KEY = "rizoplay_chats";
+
+function getChats(){
+    try{
+        const chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(chats) ? chats : [];
+    }catch{
+        return [];
+    }
+}
+
+function saveChats(chats){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+}
+
+function createChat(){
+    const id = Date.now().toString() + Math.random().toString(36).slice(2,7);
+
+    const chats = getChats();
+
+    chats.unshift({
+        id,
+        name:"Nouvelle discussion",
+        messages:[],
+        lastReplies:{},
+        createdAt:Date.now(),
+        updatedAt:Date.now()
+    });
+
+    saveChats(chats);
+    location.href = "/ia/chat/view?id=" + encodeURIComponent(id);
+}
+
+function formatDate(timestamp){
+    if(!timestamp) return "";
+    return new Date(timestamp).toLocaleDateString("fr-FR",{
+        day:"2-digit",
+        month:"short"
+    });
+}
+
+function loadChats(){
+    const list = document.getElementById("chatList");
+    const chats = getChats();
+
+    list.innerHTML = "";
+
+    if(chats.length === 0){
+        list.innerHTML = '<div class="empty">Aucune discussion pour le moment.<br>Crée-en une pour commencer !</div>';
+        return;
+    }
+
+    chats.sort((a,b)=>(b.updatedAt || 0)-(a.updatedAt || 0));
+
+    chats.forEach(chat=>{
+        const item = document.createElement("div");
+        item.className = "chat-item";
+
+        const name = document.createElement("div");
+        name.className = "chat-name";
+        name.textContent = chat.name || "Nouvelle discussion";
+
+        const date = document.createElement("div");
+        date.className = "chat-date";
+        date.textContent = formatDate(chat.updatedAt || chat.createdAt);
+
+        item.append(name,date);
+        item.onclick = ()=>{
+            location.href = "/ia/chat/view?id=" + encodeURIComponent(chat.id);
+        };
+
+        list.appendChild(item);
+    });
+}
+
+loadChats();
+</script>
+
+</body>
+</html>
