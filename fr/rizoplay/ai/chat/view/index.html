@@ -6,6 +6,7 @@
 <title>Discussion - RizoAI</title>
 <link rel="stylesheet" href="/style.css">
 <link rel="icon" href="/rizo.ico">
+
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;font-family:"Segoe UI",sans-serif;background:#0b0f1a;color:white}
@@ -30,7 +31,7 @@ header a{color:white;text-decoration:none;font-size:23px}
 .input-area button{width:54px;border:0;border-radius:12px;background:#f97316;color:white;font-size:20px;cursor:pointer}
 .notice{text-align:center;font-size:11px;color:#64748b;margin-top:9px}
 .empty{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;color:#94a3b8}
-.context-menu{position:fixed;z-index:10000;display:none;min-width:165px;padding:6px;background:#172033;border:1px solid #334155;border-radius:10px;box-shadow:0 12px 35px #0008}
+.context-menu{position:fixed;z-index:10000;display:none;min-width:175px;padding:6px;background:#172033;border:1px solid #334155;border-radius:10px;box-shadow:0 12px 35px #0008}
 .context-menu button{display:block;width:100%;padding:11px 12px;border:0;border-radius:7px;background:transparent;color:white;text-align:left;cursor:pointer;font-size:13px}
 .context-menu button:hover{background:#263449}
 @media(max-width:600px){
@@ -41,6 +42,7 @@ header a{color:white;text-decoration:none;font-size:23px}
 }
 </style>
 </head>
+
 <body>
 <div class="app">
     <header>
@@ -61,220 +63,386 @@ header a{color:white;text-decoration:none;font-size:23px}
 </div>
 
 <div class="context-menu" id="messageMenu">
-    <button id="editMessage">✏️ Modifier le message</button>
+    <button id="editMessage">✏️ Modifier mon message</button>
 </div>
 
 <script>
-const STORAGE_KEY="rizoplay_chats";
-const BASE="/fr/rizoplay/ai/chat";
-const chatElement=document.getElementById("chat");
-const input=document.getElementById("messageInput");
-const menu=document.getElementById("messageMenu");
-const chatId=new URLSearchParams(location.search).get("id");
-let currentChat=null;
-let selectedMessageIndex=null;
+const STORAGE_KEY = "rizoplay_chats";
+const BASE = "/fr/rizoplay/ai/chat";
+const MESSAGES_URL = "https://blocplay.codeberg.page/generation/ai/messages.txt";
+
+const chatElement = document.getElementById("chat");
+const input = document.getElementById("messageInput");
+const menu = document.getElementById("messageMenu");
+const sendButton = document.getElementById("sendButton");
+
+const chatId = new URLSearchParams(location.search).get("id");
+
+let currentChat = null;
+let selectedMessageIndex = null;
+let responseLibrary = null;
+let libraryLoading = false;
 
 function getChats(){
     try{
-        const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
-        return Array.isArray(data)?data:[];
-    }catch{return []}
-}
-function persistChat(){
-    const chats=getChats();
-    const index=chats.findIndex(c=>String(c.id)===String(currentChat.id));
-    if(index!==-1){
-        chats[index]=currentChat;
-        localStorage.setItem(STORAGE_KEY,JSON.stringify(chats));
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(data) ? data : [];
+    }catch{
+        return [];
     }
 }
+
+function persistChat(){
+    const chats = getChats();
+    const index = chats.findIndex(c => String(c.id) === String(currentChat.id));
+
+    if(index !== -1){
+        chats[index] = currentChat;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+    }
+}
+
 function loadCurrentChat(){
-    if(!chatId){location.replace(BASE+"/new");return false}
-    const chats=getChats();
-    currentChat=chats.find(c=>String(c.id)===String(chatId));
-    if(!currentChat){location.replace(BASE+"/new");return false}
-    currentChat.messages=Array.isArray(currentChat.messages)?currentChat.messages:[];
-    currentChat.lastReplies=currentChat.lastReplies||{};
-    document.getElementById("chatTitle").textContent=currentChat.name||"Nouvelle discussion";
+    if(!chatId){
+        location.replace(BASE + "/new");
+        return false;
+    }
+
+    const chats = getChats();
+    currentChat = chats.find(c => String(c.id) === String(chatId));
+
+    if(!currentChat){
+        location.replace(BASE + "/new");
+        return false;
+    }
+
+    currentChat.messages = Array.isArray(currentChat.messages) ? currentChat.messages : [];
+    currentChat.lastReplies = currentChat.lastReplies || {};
+
+    document.getElementById("chatTitle").textContent =
+        currentChat.name || "Nouvelle discussion";
+
     renderMessages();
     return true;
 }
+
+/* CHARGEMENT DE LA BIBLIOTHÈQUE EXTERNE */
+
+async function loadResponseLibrary(){
+    if(responseLibrary) return responseLibrary;
+    if(libraryLoading) return null;
+
+    libraryLoading = true;
+
+    try{
+        const response = await fetch(MESSAGES_URL + "?v=" + Date.now(), {
+            cache:"no-store"
+        });
+
+        if(!response.ok){
+            throw new Error("HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        if(!data || typeof data !== "object" || !data.fallback){
+            throw new Error("Format de bibliothèque invalide");
+        }
+
+        responseLibrary = data;
+        return responseLibrary;
+
+    }catch(error){
+        console.error("Impossible de charger la bibliothèque RizoAI :", error);
+        return null;
+
+    }finally{
+        libraryLoading = false;
+    }
+}
+
+/* AFFICHAGE */
+
 function renderMessages(){
-    chatElement.innerHTML="";
+    chatElement.innerHTML = "";
+
     if(!currentChat.messages.length){
-        const empty=document.createElement("div");
-        empty.className="empty";
-        empty.textContent="🟠 Envoie un message pour commencer à discuter avec RizoAI !";
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "🟠 Envoie un message pour commencer à discuter avec RizoAI !";
         chatElement.appendChild(empty);
         return;
     }
-    currentChat.messages.forEach((message,index)=>addMessageToScreen(message,index));
-    chatElement.scrollTop=chatElement.scrollHeight;
+
+    currentChat.messages.forEach((message,index) => {
+        addMessageToScreen(message,index);
+    });
+
+    chatElement.scrollTop = chatElement.scrollHeight;
 }
+
 function addMessageToScreen(message,index){
-    const wrapper=document.createElement("div");
-    wrapper.className="message "+(message.role==="user"?"user":"ai");
+    const wrapper = document.createElement("div");
+    wrapper.className = "message " + (message.role === "user" ? "user" : "ai");
 
-    const bubble=document.createElement("div");
-    bubble.className="bubble";
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
 
-    const sender=document.createElement("div");
-    sender.className="sender";
-    sender.textContent=message.role==="user"?"Toi":"RizoAI";
+    const sender = document.createElement("div");
+    sender.className = "sender";
+    sender.textContent = message.role === "user" ? "Toi" : "RizoAI";
 
-    const content=document.createElement("div");
-    content.textContent=message.text;
+    const content = document.createElement("div");
+    content.textContent = message.text;
 
     bubble.append(sender,content);
     wrapper.appendChild(bubble);
 
-    wrapper.addEventListener("contextmenu",event=>{
-        event.preventDefault();
-        selectedMessageIndex=index;
-        showMenu(event.clientX,event.clientY);
-    });
+    /* SEULS LES MESSAGES UTILISATEUR SONT MODIFIABLES */
+
+    if(message.role === "user"){
+        wrapper.addEventListener("contextmenu",event => {
+            event.preventDefault();
+            selectedMessageIndex = index;
+            showMenu(event.clientX,event.clientY);
+        });
+    }
 
     chatElement.appendChild(wrapper);
 }
+
+/* MENU CONTEXTUEL */
+
 function showMenu(x,y){
-    menu.style.display="block";
-    menu.style.left=Math.min(x,innerWidth-menu.offsetWidth-8)+"px";
-    menu.style.top=Math.min(y,innerHeight-menu.offsetHeight-8)+"px";
+    menu.style.display = "block";
+
+    const width = menu.offsetWidth;
+    const height = menu.offsetHeight;
+
+    menu.style.left = Math.min(x,innerWidth-width-8) + "px";
+    menu.style.top = Math.min(y,innerHeight-height-8) + "px";
 }
-function hideMenu(){menu.style.display="none"}
+
+function hideMenu(){
+    menu.style.display = "none";
+}
+
 document.addEventListener("click",hideMenu);
 document.addEventListener("scroll",hideMenu,true);
-document.addEventListener("keydown",event=>{if(event.key==="Escape")hideMenu()});
 
-document.getElementById("editMessage").addEventListener("click",()=>{
-    if(selectedMessageIndex===null||!currentChat)return;
-    const message=currentChat.messages[selectedMessageIndex];
-    if(!message)return;
-    const edited=prompt("Modifier ce message :",message.text);
-    if(edited===null)return;
-    const cleaned=edited.trim();
-    if(!cleaned){alert("Le message ne peut pas être vide.");return;}
-    message.text=cleaned;
-    message.editedAt=Date.now();
-    currentChat.updatedAt=Date.now();
-    persistChat();
-    renderMessages();
+document.addEventListener("keydown",event => {
+    if(event.key === "Escape") hideMenu();
 });
 
-const responses={
-greeting:[
-"Salut ! Comment ça va ? 😊",
-"Hey ! Ravi de discuter avec toi !",
-"Bonjour ! Quoi de neuf aujourd'hui ?",
-"Coucou ! Que puis-je faire pour toi ?",
-"Salut ! On discute de quoi ?"
-],
-howAreYou:[
-"Je fonctionne parfaitement, merci ! Et toi ?",
-"Tout va bien de mon côté ! Enfin, mes circuits virtuels vont bien 😄",
-"Je suis prêt à discuter ! Comment tu vas ?",
-"Ça roule ! Et de ton côté ?"
-],
-identity:[
-"Je suis RizoAI, un assistant virtuel de BlocPlay. Je fonctionne grâce à des réponses préenregistrées.",
-"Moi, c'est RizoAI ! J'utilise une bibliothèque de réponses préparées à l'avance.",
-"Je suis RizoAI 🟠. Je ne suis pas une véritable intelligence artificielle : je sélectionne des réponses selon ton message."
-],
-thanks:[
-"Avec plaisir ! 😊","Pas de souci !","De rien, c'est normal !","Content d'avoir pu t'aider !"
-],
-goodbye:[
-"À bientôt ! 👋","On se retrouve une prochaine fois !","Salut ! Passe une bonne journée !","À la prochaine !"
-],
-joke:[
-"Pourquoi les plongeurs plongent-ils toujours en arrière ? Parce que sinon ils tombent dans le bateau !",
-"Que dit un ordinateur quand il a froid ? J'ai un petit bug de température !",
-"Pourquoi les développeurs aiment-ils le café ? Parce qu'ils ont besoin de Java ! ☕",
-"Quel est le comble pour un ordinateur ? Avoir une mémoire de poisson rouge !"
-],
-blocplay:[
-"BlocPlay est une plateforme de jeux créée par BlocPlay Studios™. Tu peux découvrir le site ici : https://blocplay-beta.github.io",
-"Tu veux parler de BlocPlay ? C'est la plateforme de jeux de BlocPlay Studios™ !",
-"BlocPlay propose des expériences et des jeux pour les gamers. Tu peux visiter https://blocplay-beta.github.io",
-"BlocPlay est développé par BlocPlay Studios™, en collaboration avec VibraNet™."
-],
-help:[
-"Bien sûr ! Explique-moi ce que tu cherches et je vais essayer de trouver une réponse dans ma bibliothèque.",
-"Je peux essayer de t'aider. Donne-moi un peu plus de détails !",
-"Dis-moi ce qui ne va pas, et voyons ce qu'on peut faire.",
-"Je suis là pour discuter et répondre à certaines questions préprogrammées !"
-],
-name:[
-"Tu peux m'appeler RizoAI ! 🟠","Mon nom est RizoAI.","RizoAI, à ton service !"
-],
-age:[
-"Je n'ai pas d'âge comme une personne : je suis un programme informatique.",
-"Je suis un assistant virtuel, donc je n'ai pas vraiment d'âge !",
-"Je n'ai pas d'anniversaire, mais je suis toujours prêt à discuter !"
-],
-fallback:[
-"Je ne suis pas sûr de comprendre. Tu peux reformuler ?",
-"Je n'ai pas encore de réponse prévue pour cette question. Essaie de la poser autrement !",
-"Hmm... je n'ai pas trouvé de réponse correspondante dans ma bibliothèque.",
-"Je ne connais pas encore la réponse à ça. Tu peux me donner davantage de contexte ?",
-"Je suis un assistant préprogrammé : je n'ai peut-être pas encore la réponse à ton message."
-]
-};
+/* NORMALISATION DES MESSAGES */
 
 function normalize(text){
-    return text.toLowerCase().normalize("NFD")
-    .replace(/[\u0300-\u036f]/g,"")
-    .replace(/[’']/g," ")
-    .replace(/[^a-z0-9\s]/g," ")
-    .replace(/\s+/g," ").trim();
+    return text.toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g,"")
+        .replace(/[’']/g," ")
+        .replace(/[^a-z0-9\s]/g," ")
+        .replace(/\s+/g," ")
+        .trim();
 }
-function has(text,words){return words.some(word=>text.includes(word))}
-function detectCategory(message){
-    const text=normalize(message);
-    if(has(text,["bonjour","salut","coucou","hello","hey","bonsoir","yo"]))return "greeting";
-    if(has(text,["comment ca va","tu vas bien","comment vas tu","ca va"]))return "howAreYou";
-    if(has(text,["qui es tu","tu es qui","presente toi","quel est ton nom"]))return "identity";
-    if(has(text,["merci","thanks","je te remercie"]))return "thanks";
-    if(has(text,["au revoir","a bientot","a plus","bonne nuit","bonne journee","ciao","bye"]))return "goodbye";
-    if(has(text,["raconte une blague","fais une blague","une blague","fais moi rire"]))return "joke";
-    if(has(text,["blocplay","bloc play","vibranet","blocplay studios"]))return "blocplay";
-    if(has(text,["aide moi","aide","j ai besoin d aide","peux tu m aider","comment faire"]))return "help";
-    if(has(text,["comment tu t appelles","ton nom","tu t appelles comment"]))return "name";
-    if(has(text,["quel age","ton age","tu as quel age"]))return "age";
-    return "fallback";
-}
-function chooseResponse(category){
-    const choices=responses[category]||responses.fallback;
-    const previous=currentChat.lastReplies[category];
-    let available=choices.map((reply,index)=>({reply,index})).filter(item=>item.index!==previous);
-    if(!available.length)available=choices.map((reply,index)=>({reply,index}));
-    const selected=available[Math.floor(Math.random()*available.length)];
-    currentChat.lastReplies[category]=selected.index;
-    return selected.reply;
-}
-function sendMessage(){
-    const text=input.value.trim();
-    if(!text||!currentChat)return;
-    input.value="";
 
-    if(currentChat.messages.length===0){
-        currentChat.name=text.length>28?text.slice(0,28)+"…":text;
-        document.getElementById("chatTitle").textContent=currentChat.name;
+/* DÉTECTION DE LA CATÉGORIE */
+
+function detectCategory(message){
+    if(!responseLibrary) return "fallback";
+
+    const text = normalize(message);
+
+    for(const [category,data] of Object.entries(responseLibrary)){
+        if(category === "fallback") continue;
+
+        const keywords = Array.isArray(data.keywords) ? data.keywords : [];
+
+        if(keywords.some(keyword => {
+            const normalizedKeyword = normalize(keyword);
+            return normalizedKeyword && text.includes(normalizedKeyword);
+        })){
+            return category;
+        }
     }
 
-    currentChat.messages.push({role:"user",text,date:Date.now()});
-    const reply=chooseResponse(detectCategory(text));
-    currentChat.messages.push({role:"ai",text:reply,date:Date.now()});
-    currentChat.updatedAt=Date.now();
+    return "fallback";
+}
+
+/* SÉLECTION SANS RÉPÉTITION IMMÉDIATE */
+
+function chooseResponse(category){
+    const data = responseLibrary[category] || responseLibrary.fallback;
+
+    if(!data || !Array.isArray(data.replies) || data.replies.length === 0){
+        return "Je n'ai pas encore de réponse enregistrée pour cette question.";
+    }
+
+    const replies = data.replies;
+    const previous = currentChat.lastReplies[category];
+
+    let available = replies
+        .map((reply,index) => ({reply,index}))
+        .filter(item => item.index !== previous);
+
+    if(available.length === 0){
+        available = replies.map((reply,index) => ({reply,index}));
+    }
+
+    const selected = available[Math.floor(Math.random() * available.length)];
+
+    currentChat.lastReplies[category] = selected.index;
+
+    return selected.reply;
+}
+
+function generateReply(message){
+    const category = detectCategory(message);
+    return {
+        category,
+        text:chooseResponse(category)
+    };
+}
+
+/* ENVOI D'UN MESSAGE */
+
+async function sendMessage(){
+    const text = input.value.trim();
+
+    if(!text || !currentChat || sendButton.disabled) return;
+
+    input.value = "";
+    sendButton.disabled = true;
+
+    if(!responseLibrary){
+        await loadResponseLibrary();
+    }
+
+    if(!responseLibrary){
+        addMessageToScreen({
+            role:"ai",
+            text:"Je n'arrive pas à charger ma bibliothèque de réponses. Réessaie dans quelques instants."
+        },-1);
+
+        sendButton.disabled = false;
+        return;
+    }
+
+    const userMessage = {
+        role:"user",
+        text,
+        date:Date.now()
+    };
+
+    currentChat.messages.push(userMessage);
+
+    const generated = generateReply(text);
+
+    currentChat.messages.push({
+        role:"ai",
+        text:generated.text,
+        category:generated.category,
+        date:Date.now()
+    });
+
+    currentChat.updatedAt = Date.now();
+
+    /* IMPORTANT : LE NOM DE LA DISCUSSION N'EST JAMAIS MODIFIÉ ICI */
 
     persistChat();
     renderMessages();
+
+    sendButton.disabled = false;
 }
-document.getElementById("sendButton").addEventListener("click",sendMessage);
-input.addEventListener("keydown",event=>{
-    if(event.key==="Enter"){event.preventDefault();sendMessage()}
+
+/* MODIFICATION D'UN MESSAGE UTILISATEUR */
+
+document.getElementById("editMessage").addEventListener("click",async()=>{
+    if(selectedMessageIndex === null || !currentChat) return;
+
+    const index = selectedMessageIndex;
+    const message = currentChat.messages[index];
+
+    if(!message || message.role !== "user") return;
+
+    const edited = prompt("Modifier ton message :",message.text);
+
+    if(edited === null) return;
+
+    const cleaned = edited.trim();
+
+    if(!cleaned){
+        alert("Le message ne peut pas être vide.");
+        return;
+    }
+
+    if(cleaned.length > 2000){
+        alert("Le message est trop long.");
+        return;
+    }
+
+    if(!responseLibrary){
+        await loadResponseLibrary();
+    }
+
+    if(!responseLibrary){
+        alert("Impossible de charger les réponses de RizoAI. Réessaie plus tard.");
+        return;
+    }
+
+    /* MODIFIER LE MESSAGE ORIGINAL */
+
+    message.text = cleaned;
+    message.editedAt = Date.now();
+
+    /* REFAIRE UNIQUEMENT LA RÉPONSE ASSOCIÉE */
+
+    const nextMessage = currentChat.messages[index+1];
+
+    if(nextMessage && nextMessage.role === "ai"){
+        const generated = generateReply(cleaned);
+
+        nextMessage.text = generated.text;
+        nextMessage.category = generated.category;
+        nextMessage.date = Date.now();
+        nextMessage.regenerated = true;
+    }else{
+        const generated = generateReply(cleaned);
+
+        currentChat.messages.splice(index+1,0,{
+            role:"ai",
+            text:generated.text,
+            category:generated.category,
+            date:Date.now(),
+            regenerated:true
+        });
+    }
+
+    currentChat.updatedAt = Date.now();
+
+    persistChat();
+    renderMessages();
 });
-loadCurrentChat();
+
+/* ÉVÉNEMENTS */
+
+sendButton.addEventListener("click",sendMessage);
+
+input.addEventListener("keydown",event=>{
+    if(event.key === "Enter"){
+        event.preventDefault();
+        sendMessage();
+    }
+});
+
+/* INITIALISATION */
+
+async function initialize(){
+    if(!loadCurrentChat()) return;
+    await loadResponseLibrary();
+}
+
+initialize();
 </script>
 </body>
 </html>
