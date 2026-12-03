@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -7,41 +6,54 @@
 <title>RizoAI</title>
 <link rel="stylesheet" href="/style.css">
 <link rel="icon" href="/rizo.ico">
-
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b0f1a;color:white;font-family:"Segoe UI",sans-serif}
-.container{display:flex;min-height:100vh}
-.sidebar{width:280px;background:#0f172a;padding:22px;border-right:1px solid #1e293b}
-.brand{font-size:25px;font-weight:800;margin-bottom:8px}
-.subtitle{color:#94a3b8;font-size:13px;margin-bottom:25px}
-.create-btn{width:100%;padding:13px;background:#2563eb;border:0;border-radius:10px;color:white;font-weight:600;cursor:pointer}
+html,body{margin:0;width:100%;height:100%;min-height:100%;font-family:"Segoe UI",sans-serif;background:#0b0f1a;color:#fff}
+body{overflow:hidden}
+.app{display:flex;width:100%;height:100dvh;min-height:100dvh}
+.sidebar{width:300px;min-width:260px;height:100%;background:#0f172a;border-right:1px solid #263449;display:flex;flex-direction:column;padding:22px 16px}
+.brand{font-size:25px;font-weight:800;margin:2px 8px 5px}
+.subtitle{font-size:12px;color:#94a3b8;margin:0 8px 24px}
+.create-btn{width:100%;padding:13px;background:#2563eb;border:0;border-radius:10px;color:white;font-weight:700;font-size:14px;cursor:pointer}
 .create-btn:hover{background:#1d4ed8}
-.section-title{font-size:12px;color:#94a3b8;margin:25px 0 12px;text-transform:uppercase}
-.chat-list{display:flex;flex-direction:column;gap:8px}
-.chat-item{padding:13px;background:#172033;border:1px solid transparent;border-radius:10px;cursor:pointer;overflow:hidden}
+.section-title{font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin:25px 8px 12px}
+.chat-list{flex:1;overflow-y:auto;min-height:0}
+.chat-item{padding:13px;margin-bottom:8px;background:#172033;border:1px solid transparent;border-radius:10px;cursor:pointer}
 .chat-item:hover{background:#1e293b;border-color:#334155}
 .chat-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-date{font-size:11px;color:#94a3b8;margin-top:5px}
-.empty{color:#94a3b8;font-size:13px;line-height:1.6}
-.main{flex:1;display:flex;align-items:center;justify-content:center;padding:25px;text-align:center}
-.welcome{max-width:520px}
-.logo{font-size:58px;margin-bottom:15px}
-.welcome h1{font-size:34px;margin:0 0 12px}
+.empty-list{font-size:13px;line-height:1.6;color:#94a3b8;padding:8px}
+.main{flex:1;min-width:0;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px}
+.welcome{max-width:560px}
+.logo{font-size:65px;margin-bottom:14px}
+.welcome h1{font-size:38px;margin:0 0 12px}
 .welcome p{color:#94a3b8;line-height:1.7}
-.new-main-btn{margin-top:20px;padding:13px 22px;background:#2563eb;border:0;border-radius:10px;color:white;font-weight:600;cursor:pointer}
-@media(max-width:650px){.container{flex-direction:column}.sidebar{width:100%;border-right:0;border-bottom:1px solid #1e293b}.chat-list{max-height:200px;overflow:auto}.main{min-height:350px}.welcome h1{font-size:27px}}
+.new-btn{margin-top:20px;padding:14px 23px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer}
+.context-menu{position:fixed;z-index:10000;display:none;min-width:175px;padding:6px;background:#172033;border:1px solid #334155;border-radius:10px;box-shadow:0 12px 35px #0008}
+.context-menu button{display:block;width:100%;padding:11px 12px;border:0;border-radius:7px;background:transparent;color:white;text-align:left;cursor:pointer;font-size:13px}
+.context-menu button:hover{background:#263449}
+.context-menu .danger{color:#f87171}
+@media(max-width:700px){
+ body{overflow:auto}
+ .app{height:100dvh;min-height:100dvh;flex-direction:column}
+ .sidebar{width:100%;min-width:0;height:auto;max-height:42dvh;flex-shrink:0;border-right:0;border-bottom:1px solid #263449;padding:14px}
+ .brand{font-size:21px}
+ .subtitle{margin-bottom:13px}
+ .section-title{margin:14px 8px 8px}
+ .chat-list{max-height:150px}
+ .main{flex:1;min-height:0;padding:20px}
+ .welcome h1{font-size:29px}
+ .logo{font-size:48px}
+}
 </style>
 </head>
 <body>
 
-<div class="container">
+<div class="app">
     <aside class="sidebar">
         <div class="brand">🟠 RizoAI</div>
         <div class="subtitle">Ton assistant virtuel préprogrammé</div>
-
-        <button class="create-btn" onclick="createChat()">＋ Nouvelle discussion</button>
-
+        <button class="create-btn" onclick="location.href='/fr/rizoplay/ai/chat/new'">＋ Nouvelle discussion</button>
         <div class="section-title">Mes discussions</div>
         <div class="chat-list" id="chatList"></div>
     </aside>
@@ -50,94 +62,105 @@ body{margin:0;background:#0b0f1a;color:white;font-family:"Segoe UI",sans-serif}
         <div class="welcome">
             <div class="logo">🟠</div>
             <h1>Bienvenue sur RizoAI</h1>
-            <p>
-                Discute avec RizoAI, un assistant virtuel qui utilise
-                une bibliothèque de réponses préenregistrées.
-                Il propose plusieurs réponses selon les messages reçus.
-            </p>
-            <button class="new-main-btn" onclick="createChat()">Commencer une discussion</button>
+            <p>Discute avec RizoAI, un assistant virtuel qui utilise plusieurs réponses préenregistrées pour varier les conversations.</p>
+            <button class="new-btn" onclick="location.href='/fr/rizoplay/ai/chat/new'">Commencer une discussion</button>
         </div>
     </main>
 </div>
 
+<div class="context-menu" id="contextMenu">
+    <button id="renameChat">✏️ Renommer</button>
+    <button id="deleteChat" class="danger">🗑️ Supprimer</button>
+</div>
+
 <script>
-const STORAGE_KEY = "rizoplay_chats";
+const STORAGE_KEY="rizoplay_chats";
+const BASE="/fr/rizoplay/ai/chat";
+const list=document.getElementById("chatList");
+const menu=document.getElementById("contextMenu");
+let selectedChatId=null;
 
 function getChats(){
     try{
-        const chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        return Array.isArray(chats) ? chats : [];
-    }catch{
-        return [];
-    }
+        const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+        return Array.isArray(data)?data:[];
+    }catch{return []}
 }
-
 function saveChats(chats){
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(chats));
 }
-
-function createChat(){
-    const id = Date.now().toString() + Math.random().toString(36).slice(2,7);
-
-    const chats = getChats();
-
-    chats.unshift({
-        id,
-        name:"Nouvelle discussion",
-        messages:[],
-        lastReplies:{},
-        createdAt:Date.now(),
-        updatedAt:Date.now()
-    });
-
-    saveChats(chats);
-    location.href = "/ia/chat/view?id=" + encodeURIComponent(id);
+function formatDate(value){
+    if(!value)return "";
+    return new Date(value).toLocaleDateString("fr-FR",{day:"2-digit",month:"short"});
 }
-
-function formatDate(timestamp){
-    if(!timestamp) return "";
-    return new Date(timestamp).toLocaleDateString("fr-FR",{
-        day:"2-digit",
-        month:"short"
-    });
-}
-
 function loadChats(){
-    const list = document.getElementById("chatList");
-    const chats = getChats();
-
-    list.innerHTML = "";
-
-    if(chats.length === 0){
-        list.innerHTML = '<div class="empty">Aucune discussion pour le moment.<br>Crée-en une pour commencer !</div>';
+    const chats=getChats().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+    list.innerHTML="";
+    if(!chats.length){
+        list.innerHTML='<div class="empty-list">Aucune discussion pour le moment.<br>Crée-en une pour commencer !</div>';
         return;
     }
-
-    chats.sort((a,b)=>(b.updatedAt || 0)-(a.updatedAt || 0));
-
     chats.forEach(chat=>{
-        const item = document.createElement("div");
-        item.className = "chat-item";
+        const item=document.createElement("div");
+        item.className="chat-item";
+        item.dataset.id=chat.id;
 
-        const name = document.createElement("div");
-        name.className = "chat-name";
-        name.textContent = chat.name || "Nouvelle discussion";
+        const name=document.createElement("div");
+        name.className="chat-name";
+        name.textContent=chat.name||"Nouvelle discussion";
 
-        const date = document.createElement("div");
-        date.className = "chat-date";
-        date.textContent = formatDate(chat.updatedAt || chat.createdAt);
+        const date=document.createElement("div");
+        date.className="chat-date";
+        date.textContent=formatDate(chat.updatedAt||chat.createdAt);
 
         item.append(name,date);
-        item.onclick = ()=>{
-            location.href = "/ia/chat/view?id=" + encodeURIComponent(chat.id);
-        };
-
+        item.addEventListener("click",()=>{
+            location.href=BASE+"/view?id="+encodeURIComponent(chat.id);
+        });
+        item.addEventListener("contextmenu",event=>{
+            event.preventDefault();
+            selectedChatId=chat.id;
+            showMenu(event.clientX,event.clientY);
+        });
         list.appendChild(item);
     });
 }
+function showMenu(x,y){
+    menu.style.display="block";
+    const width=menu.offsetWidth;
+    const height=menu.offsetHeight;
+    menu.style.left=Math.min(x,innerWidth-width-8)+"px";
+    menu.style.top=Math.min(y,innerHeight-height-8)+"px";
+}
+function hideMenu(){menu.style.display="none"}
+document.addEventListener("click",hideMenu);
+document.addEventListener("scroll",hideMenu,true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hideMenu()});
 
+document.getElementById("renameChat").addEventListener("click",()=>{
+    if(!selectedChatId)return;
+    const chats=getChats();
+    const chat=chats.find(c=>String(c.id)===String(selectedChatId));
+    if(!chat)return;
+    const name=prompt("Nouveau nom de la discussion :",chat.name||"");
+    if(name===null)return;
+    const cleaned=name.trim();
+    if(!cleaned){alert("Le nom ne peut pas être vide.");return;}
+    chat.name=cleaned.slice(0,60);
+    chat.updatedAt=Date.now();
+    saveChats(chats);
+    loadChats();
+});
+document.getElementById("deleteChat").addEventListener("click",()=>{
+    if(!selectedChatId)return;
+    const chats=getChats();
+    const chat=chats.find(c=>String(c.id)===String(selectedChatId));
+    if(!chat)return;
+    if(!confirm('Supprimer la discussion "'+(chat.name||"Nouvelle discussion")+'" ?'))return;
+    saveChats(chats.filter(c=>String(c.id)!==String(selectedChatId)));
+    loadChats();
+});
 loadChats();
 </script>
-
 </body>
 </html>
