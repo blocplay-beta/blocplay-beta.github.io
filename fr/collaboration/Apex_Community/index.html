@@ -2,13 +2,47 @@
 <html lang="fr">
 <head>
 
+<script id="discord:component-embed" type="application/json">
+{
+  "component": {
+    "type": 17,
+    "accent_color": 5793266,
+    "components": [
+      {
+        "type": 10,
+        "content": "# Apex Community"
+      },
+      {
+        "type": 10,
+        "content": "En collaboration avec BlocPlay."
+      },
+      {
+        "type": 14,
+        "spacing": 1
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 2,
+            "style": 5,
+            "label": "Visiter le site",
+            "url": "https://blocplay-beta.github.io/collaboration/Apex_Community"
+          }
+        ]
+      }
+    ]
+  }
+}
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Apex Community - BlocPlay</title>
 
 <link rel="stylesheet" href="/style.css">
-<link rel="icon" href="/logo.ico">
+<link rel="icon" type="image/png" href="/img/icon.png">
 
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#0b0f1a">
@@ -67,20 +101,26 @@
 <body>
 
 <header>
-  <div class="header-content">
+    <div class="header-actions">
 
-    <a href="/" class="logo">
-      <img src="/icon.png">
-    </a>
+      <a href="/search" class="header-button">
+        <img src="/img/searching.png" alt="Recherche">
+      </a>
 
-    <div class="profile-menu">
-      <img src="https://ui-avatars.com/api/?name=User&background=111&color=fff&rounded=true&size=64"
-           class="avatar" id="avatar">
+      <div class="profile-menu">
 
-      <div class="dropdown" id="dropdown"></div>
+        <img
+          src="https://ui-avatars.com/api/?name=User&background=111&color=fff&rounded=true&size=64"
+          class="avatar"
+          id="avatar"
+          alt="Profil"
+        >
+
+        <div class="dropdown" id="dropdown"></div>
+
+      </div>
+
     </div>
-
-  </div>
 </header>
 
 <div class="container">
