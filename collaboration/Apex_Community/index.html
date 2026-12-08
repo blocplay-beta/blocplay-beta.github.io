@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+
+<script id="discord:component-embed" type="application/json">
+{
+  "component": {
+    "type": 17,
+    "accent_color": 5793266,
+    "components": [
+      {
+        "type": 10,
+        "content": "# Apex Community"
+      },
+      {
+        "type": 14,
+        "spacing": 1
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 2,
+            "style": 5,
+            "label": "Visiter le site",
+            "url": "https://blocplay-beta.github.io/collaboration/Apex_Community"
+          }
+        ]
+      }
+    ]
+  }
+}
+</script>
+
+<script>
+  // Récupère la langue du navigateur (gère la compatibilité)
+  const userLang = navigator.language || navigator.userLanguage;
+  
+  // Extrait les deux premiers caractères (ex: "fr-FR" devient "fr")
+  const shortLang = userLang.substring(0, 2).toLowerCase();
+
+  // Redirection selon la langue
+  if (shortLang === 'fr') {
+    window.location.href = '/fr/colllaboration/Apex_Community';
+  } else {
+    // Redirige vers /en par défaut pour toutes les autres langues
+    window.location.href = '/en/404';
+  }
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>BlocPlay</title>
+
+<link rel="icon" type="image/png" href="/img/icon.png">
+
+</head>
