@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
 
 <script id="discord:component-embed" type="application/json">
@@ -49,108 +50,8 @@
 
 <style>
 
-/* Bouton de lancement */
-.btn-play {
-    background: linear-gradient(135deg, #00f2fe, #fe0979);
-    color: white;
-    padding: 16px 40px;
-    border-radius: 12px;
-    text-decoration: none;
-    font-weight: bold;
-    display: inline-block;
-    font-size: 1.2rem;
-    box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
-    transition: transform 0.2s, box-shadow 0.2s;
-    border: none;
-}
-
-.btn-play:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(254, 9, 121, 0.4);
-}
-
-.btn-play:active {
-    transform: translateY(0);
-}
-
-/* Nouveautés */
-.game-features {
-    text-align: left;
-    max-width: 360px;
-    margin: 20px auto;
-    padding: 0;
-    list-style: none;
-    color: #94a3b8;
-}
-
-.game-features li {
-    margin-bottom: 12px;
-    position: relative;
-    padding-left: 25px;
-}
-
-.game-features li::before {
-    content: "⚡";
-    position: absolute;
-    left: 0;
-    top: 0;
-}
-
-/* Photo de profil */
-.profile-menu {
-    position: relative;
-    cursor: pointer;
-}
-
-.profile-menu .avatar {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid rgba(255,255,255,0.12);
-    cursor: pointer;
-}
-
-/* Menu déroulant */
-.profile-menu .dropdown {
-    display: none;
-    position: absolute;
-    top: calc(100% + 10px);
-    right: 0;
-    min-width: 190px;
-    background: #111827;
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 12px;
-    padding: 8px;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
-    z-index: 1000;
-}
-
-.profile-menu .dropdown.show {
-    display: flex;
-    flex-direction: column;
-}
-
-.profile-menu .dropdown a {
-    display: block;
-    padding: 11px 12px;
-    border-radius: 8px;
-    color: #e2e8f0;
-    text-decoration: none;
-    transition: background 0.2s;
-}
-
-.profile-menu .dropdown a:hover {
-    background: rgba(255,255,255,0.08);
-}
-
-/* Bouton RizoPlay */
-.profile-menu .dropdown a.rizoplay-link {
-    color: #c4b5fd;
-    font-weight: 700;
-}
-
 /* Vidéo YouTube */
+
 .video-card {
     text-align: center;
 }
@@ -174,71 +75,15 @@
     border: 0;
 }
 
-/* Footer */
-.site-footer {
-    margin-top: 60px;
-    padding: 40px 24px 20px;
-    background: #080d18;
-    border-top: 1px solid rgba(255,255,255,0.08);
-}
-
-.footer-content {
-    max-width: 1100px;
-    margin: auto;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 35px;
-}
-
-.footer-column {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.footer-column h3 {
-    color: #f1f5f9;
-    margin: 0 0 5px;
-}
-
-.footer-column p {
-    color: #94a3b8;
-    line-height: 1.6;
-    margin: 0;
-}
-
-.footer-column a {
-    color: #94a3b8;
-    text-decoration: none;
-    transition: color 0.2s;
-}
-
-.footer-column a:hover {
-    color: #ffffff;
-}
-
-.footer-bottom {
-    max-width: 1100px;
-    margin: 30px auto 0;
-    padding-top: 18px;
-    border-top: 1px solid rgba(255,255,255,0.08);
-    color: #64748b;
-    text-align: center;
-    font-size: 0.9rem;
-}
-
-@media (max-width: 650px) {
-    .footer-content {
-        grid-template-columns: 1fr;
-        gap: 28px;
-    }
-}
-
 </style>
 
 </head>
 
 <body>
+
+<!-- ========================= -->
+<!-- HEADER -->
+<!-- ========================= -->
 
 <header>
 
@@ -273,7 +118,13 @@
 
 </header>
 
+<!-- ========================= -->
+<!-- CONTENU -->
+<!-- ========================= -->
+
 <main class="container">
+
+  <!-- PRÉSENTATION -->
 
   <div class="card" style="text-align:center;">
 
@@ -290,6 +141,8 @@
     </p>
 
   </div>
+
+  <!-- DESCRIPTION -->
 
   <div class="card">
 
@@ -309,7 +162,9 @@
 
   </div>
 
-  <!-- CARTE REJOINDRE DISCORD -->
+  <!-- ========================= -->
+  <!-- DISCORD -->
+  <!-- ========================= -->
 
   <div class="card">
 
@@ -326,7 +181,9 @@
 
   </div>
 
-  <!-- CARTE VIDÉO YOUTUBE -->
+  <!-- ========================= -->
+  <!-- VIDÉO YOUTUBE -->
+  <!-- ========================= -->
 
   <div class="card video-card">
 
@@ -337,6 +194,7 @@
     </p>
 
     <div class="youtube-container">
+
       <iframe
         src="https://www.youtube-nocookie.com/embed/Xu1Nk50gfFo"
         title="Présentation Apex Community"
@@ -344,13 +202,16 @@
         referrerpolicy="strict-origin-when-cross-origin"
         allowfullscreen
       ></iframe>
+
     </div>
 
   </div>
 
 </main>
 
+<!-- ========================= -->
 <!-- FOOTER BLOCPLAY -->
+<!-- ========================= -->
 
 <footer class="site-footer">
 
@@ -406,103 +267,254 @@
 
 </footer>
 
+<!-- ========================= -->
+<!-- FIREBASE + PROFIL -->
+<!-- ========================= -->
+
 <script type="module">
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
-    getAuth,
-    onAuthStateChanged,
-    signOut
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  getAuth,
+  onAuthStateChanged,
+  signOut
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* FIREBASE */
 
 const firebaseConfig = {
-    apiKey: "AIzaSyAQHLAG_Dvnc-a8LDJ__05oRwMmEtUkn04",
-    authDomain: "blocplay-a9417.firebaseapp.com",
-    projectId: "blocplay-a9417",
-    storageBucket: "blocplay-a9417.firebasestorage.app",
-    messagingSenderId: "540161549188",
-    appId: "1:540161549188:web:e0ec0350bd044de2f333d1"
+
+  apiKey: "AIzaSyAQHLAG_Dvnc-a8LDJ__05oRwMmEtUkn04",
+
+  authDomain:
+    "blocplay-a9417.firebaseapp.com",
+
+  projectId:
+    "blocplay-a9417",
+
+  storageBucket:
+    "blocplay-a9417.firebasestorage.app",
+
+  messagingSenderId:
+    "540161549188",
+
+  appId:
+    "1:540161549188:web:e0ec0350bd044de2f333d1"
+
 };
 
 const app = initializeApp(firebaseConfig);
+
 const auth = getAuth(app);
 
+const db = getFirestore(app);
+
+/* ELEMENTS */
+
 const avatar = document.getElementById("avatar");
+
 const dropdown = document.getElementById("dropdown");
 
-/* Avatar par défaut */
-const DEFAULT_AVATAR =
-    "https://ui-avatars.com/api/?name=User&background=111&color=fff&rounded=true&size=64";
+/* MENU PROFIL */
 
-/* Affichage du menu */
-function renderMenu(user) {
+async function renderMenu(user) {
 
-    if (user) {
+  if (user) {
 
-        dropdown.innerHTML = `
-            <a href="/profile">Profil</a>
-            <a href="/settings">Paramètres</a>
-            <a href="/fr/rizoplay" class="rizoplay-link">RizoPlay</a>
-            <a href="#" id="logout">Se déconnecter</a>
-        `;
+    dropdown.innerHTML = `
 
-        avatar.src = user.photoURL || DEFAULT_AVATAR;
-        avatar.alt = user.displayName
-            ? "Profil de " + user.displayName
-            : "Profil";
+      <a href="/profile">
+        Profil
+      </a>
+
+      <a href="/settings">
+        Paramètres
+      </a>
+
+      <a href="/rizoplay">
+        RizoPlay
+      </a>
+
+      <a href="#" id="logout">
+        Se déconnecter
+      </a>
+
+    `;
+
+    const name =
+      user.displayName ||
+      user.email?.split("@")[0] ||
+      "User";
+
+    let photoURL = "";
+
+    /* PHOTO FIRESTORE */
+
+    try {
+
+      const userRef =
+        doc(db, "users", user.uid);
+
+      const userSnap =
+        await getDoc(userRef);
+
+      if (userSnap.exists()) {
+
+        const data =
+          userSnap.data();
+
+        photoURL =
+          data.photoURL ||
+          data.avatar ||
+          "";
+
+      }
+
+    } catch (error) {
+
+      console.error(
+        "Erreur chargement photo Firestore :",
+        error
+      );
+
+    }
+
+    /* PHOTO FIREBASE AUTH */
+
+    if (!photoURL) {
+
+      photoURL =
+        user.photoURL ||
+        "";
+
+    }
+
+    /* AFFICHER LA PHOTO */
+
+    if (photoURL) {
+
+      avatar.src = photoURL;
 
     } else {
 
-        dropdown.innerHTML = `
-            <a href="/login">Se connecter</a>
-            <a href="/signup">Créer un compte</a>
-            <a href="/fr/rizoplay" class="rizoplay-link">RizoPlay</a>
-        `;
+      avatar.src =
+        "https://ui-avatars.com/api/?name=" +
+        encodeURIComponent(name) +
+        "&background=111&color=fff&rounded=true&size=64";
 
-        avatar.src = DEFAULT_AVATAR;
-        avatar.alt = "Profil";
     }
+
+    avatar.alt = "Profil de " + name;
+
+  } else {
+
+    dropdown.innerHTML = `
+
+      <a href="/login">
+        Se connecter
+      </a>
+
+      <a href="/signup">
+        Créer un compte
+      </a>
+
+      <a href="/rizoplay">
+        RizoPlay
+      </a>
+
+    `;
+
+    avatar.src =
+      "https://ui-avatars.com/api/?name=User&background=111&color=fff&rounded=true&size=64";
+
+    avatar.alt = "Profil";
+
+  }
 
 }
 
-/* État de connexion */
-onAuthStateChanged(auth, (user) => {
+/* AUTH */
+
+onAuthStateChanged(
+  auth,
+  (user) => {
+
     renderMenu(user);
-});
 
-/* Menu déroulant */
-avatar.addEventListener("click", (e) => {
-    e.stopPropagation();
+  }
+);
+
+/* OUVERTURE DU MENU */
+
+avatar.addEventListener(
+  "click",
+  (event) => {
+
+    event.stopPropagation();
+
     dropdown.classList.toggle("show");
-});
 
-/* Fermeture du menu */
-document.addEventListener("click", () => {
+  }
+);
+
+/* FERMETURE */
+
+document.addEventListener(
+  "click",
+  () => {
+
     dropdown.classList.remove("show");
-});
 
-/* Déconnexion */
-document.addEventListener("click", async (e) => {
+  }
+);
 
-    if (e.target.closest("#logout")) {
+/* DÉCONNEXION */
 
-        e.preventDefault();
+document.addEventListener(
+  "click",
+  async (event) => {
 
-        try {
-            await signOut(auth);
-            window.location.reload();
-        } catch (error) {
-            console.error("Erreur lors de la déconnexion :", error);
-        }
+    if (event.target.closest("#logout")) {
+
+      event.preventDefault();
+
+      try {
+
+        await signOut(auth);
+
+        window.location.reload();
+
+      } catch (error) {
+
+        console.error(
+          "Erreur lors de la déconnexion :",
+          error
+        );
+
+      }
 
     }
 
-});
+  }
+);
 
-/* Avatar de secours si l'image ne charge pas */
+/* AVATAR DE SECOURS */
+
 avatar.addEventListener("error", () => {
-    avatar.src = DEFAULT_AVATAR;
+
+  avatar.src =
+    "https://ui-avatars.com/api/?name=User&background=111&color=fff&rounded=true&size=64";
+
 });
 
 </script>
