@@ -43,12 +43,13 @@
 
 <link rel="stylesheet" href="/style.css">
 <link rel="icon" type="image/png" href="/img/icon.png">
-
 <link rel="manifest" href="/manifest.json">
+
 <meta name="theme-color" content="#0b0f1a">
 
 <style>
-/* Bouton customisé pour lancer le jeu avec un effet néon dynamique */
+
+/* Bouton de lancement */
 .btn-play {
     background: linear-gradient(135deg, #00f2fe, #fe0979);
     color: white;
@@ -72,7 +73,7 @@
     transform: translateY(0);
 }
 
-/* Liste des nouveautés du jeu */
+/* Nouveautés */
 .game-features {
     text-align: left;
     max-width: 360px;
@@ -94,6 +95,145 @@
     left: 0;
     top: 0;
 }
+
+/* Photo de profil */
+.profile-menu {
+    position: relative;
+    cursor: pointer;
+}
+
+.profile-menu .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255,255,255,0.12);
+    cursor: pointer;
+}
+
+/* Menu déroulant */
+.profile-menu .dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    min-width: 190px;
+    background: #111827;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 8px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    z-index: 1000;
+}
+
+.profile-menu .dropdown.show {
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-menu .dropdown a {
+    display: block;
+    padding: 11px 12px;
+    border-radius: 8px;
+    color: #e2e8f0;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.profile-menu .dropdown a:hover {
+    background: rgba(255,255,255,0.08);
+}
+
+/* Bouton RizoPlay */
+.profile-menu .dropdown a.rizoplay-link {
+    color: #c4b5fd;
+    font-weight: 700;
+}
+
+/* Vidéo YouTube */
+.video-card {
+    text-align: center;
+}
+
+.youtube-container {
+    position: relative;
+    width: 100%;
+    max-width: 850px;
+    margin: 20px auto 0;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #080d18;
+}
+
+.youtube-container iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+/* Footer */
+.site-footer {
+    margin-top: 60px;
+    padding: 40px 24px 20px;
+    background: #080d18;
+    border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.footer-content {
+    max-width: 1100px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 35px;
+}
+
+.footer-column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.footer-column h3 {
+    color: #f1f5f9;
+    margin: 0 0 5px;
+}
+
+.footer-column p {
+    color: #94a3b8;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.footer-column a {
+    color: #94a3b8;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.footer-column a:hover {
+    color: #ffffff;
+}
+
+.footer-bottom {
+    max-width: 1100px;
+    margin: 30px auto 0;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    color: #64748b;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 650px) {
+    .footer-content {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+}
+
 </style>
 
 </head>
@@ -133,38 +273,156 @@
 
 </header>
 
-<div class="container">
+<main class="container">
 
   <div class="card" style="text-align:center;">
-    <img src="https://blocplay-beta.github.io/img/Apex Logo.webp" style="width:120px; border-radius: 24px; box-shadow: 0 8px 20px rgba(0,0,0,0.3);">
+
+    <img
+      src="https://blocplay-beta.github.io/img/Apex Logo.webp"
+      alt="Logo Apex Community"
+      style="width:120px; border-radius:24px; box-shadow:0 8px 20px rgba(0,0,0,0.3);"
+    >
+
     <h1>Apex Community</h1>
-    <p style="color: #64748b; font-style: italic;">Créateur : Nonox</p>
+
+    <p style="color:#64748b; font-style:italic;">
+      Créateur : Nonox
+    </p>
+
   </div>
 
-    <div class="card">
-      <p>
-        Apex Community est une communauté Discord géré par Nonox. Son but est de réunir plusieurs personnes sur un seul serveur pour entretenir une communauté active. Il possède aussi un bot ApexBot, qui protège le serveur contre des utilisateurs malveillants ou des bots. Le système de captcha du bot est aussi adapté pour ne pas confondre avec le captcha qu'une autre personne en créant un salon par captcha. Le serveur contient des jeux comme Rocket League, FIFA/FC, Fortnite, Werckfest, Microsoft Flight Simulator 2024, Forza Horizon, Roblox, Trailmakers, Minecraft, Valorant, BeamNG.drive, Euro Truck Simulator 2, Farming Simulator et d'autres jeux que les membres de la communauté peuvent réclamer.
-      </p>
+  <div class="card">
+
+    <p>
+      Apex Community est une communauté Discord gérée par Nonox.
+      Son but est de réunir plusieurs personnes sur un seul serveur
+      pour entretenir une communauté active. Il possède aussi un bot
+      ApexBot, qui protège le serveur contre des utilisateurs malveillants
+      ou des bots. Le système de captcha du bot est aussi adapté pour ne
+      pas confondre avec le captcha qu'une autre personne en créant un
+      salon par captcha. Le serveur contient des jeux comme Rocket League,
+      FIFA/FC, Fortnite, Wreckfest, Microsoft Flight Simulator 2024,
+      Forza Horizon, Roblox, Trailmakers, Minecraft, Valorant,
+      BeamNG.drive, Euro Truck Simulator 2, Farming Simulator et
+      d'autres jeux que les membres de la communauté peuvent réclamer.
+    </p>
+
+  </div>
+
+  <!-- CARTE REJOINDRE DISCORD -->
+
+  <div class="card">
+
+    <h3>Rejoindre la communauté Discord :</h3>
+
+    <a
+      href="https://discord.gg/3D6rcMemkf"
+      class="btn btn-dark"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Rejoindre
+    </a>
+
+  </div>
+
+  <!-- CARTE VIDÉO YOUTUBE -->
+
+  <div class="card video-card">
+
+    <h3>Découvrir Apex Community</h3>
+
+    <p>
+      Découvre la communauté et son univers grâce à cette vidéo !
+    </p>
+
+    <div class="youtube-container">
+      <iframe
+        src="https://www.youtube-nocookie.com/embed/Xu1Nk50gfFo"
+        title="Présentation Apex Community"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+      ></iframe>
     </div>
 
-    <div class="card">
-      <h3>Rejoindre la communauté Discord :</h3>
-      <a href="/" class="btn btn-dark">Rejoindre</a>
+  </div>
 
-</div>
+</main>
+
+<!-- FOOTER BLOCPLAY -->
+
+<footer class="site-footer">
+
+  <div class="footer-content">
+
+    <div class="footer-column">
+
+      <h3>BlocPlay</h3>
+
+      <p>
+        La plateforme de jeux créée par et pour les gamers.
+      </p>
+
+    </div>
+
+    <div class="footer-column">
+
+      <h3>À propos</h3>
+
+      <a href="/about">
+        À propos de BlocPlay
+      </a>
+
+      <a href="/license">
+        Licences
+      </a>
+
+      <a href="https://fr.trustpilot.com/review/blocplay-beta.github.io">
+        Trustpilot
+      </a>
+
+    </div>
+
+    <div class="footer-column">
+
+      <h3>Nous contacter</h3>
+
+      <a href="mailto:blocplaystudios@gmail.com">
+        E-Mail
+      </a>
+
+      <a href="https://discord.gg/QfreSq3t7E">
+        Discord
+      </a>
+
+    </div>
+
+  </div>
+
+  <div class="footer-bottom">
+    BlocPlay Studios™
+  </div>
+
+</footer>
 
 <script type="module">
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut } 
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+    getAuth,
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAQHLAG_Dvnc-a8LDJ__05oRwMmEtUkn04",
-  authDomain: "blocplay-a9417.firebaseapp.com",
-  projectId: "blocplay-a9417",
-  storageBucket: "blocplay-a9417.firebasestorage.app",
-  messagingSenderId: "540161549188",
-  appId: "1:540161549188:web:e0ec0350bd044de2f333d1"
+    apiKey: "AIzaSyAQHLAG_Dvnc-a8LDJ__05oRwMmEtUkn04",
+    authDomain: "blocplay-a9417.firebaseapp.com",
+    projectId: "blocplay-a9417",
+    storageBucket: "blocplay-a9417.firebasestorage.app",
+    messagingSenderId: "540161549188",
+    appId: "1:540161549188:web:e0ec0350bd044de2f333d1"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -172,55 +430,81 @@ const auth = getAuth(app);
 
 const avatar = document.getElementById("avatar");
 const dropdown = document.getElementById("dropdown");
-const playBtn = document.getElementById("playBtn");
-const statusTxt = document.getElementById("connection-status");
 
+/* Avatar par défaut */
+const DEFAULT_AVATAR =
+    "https://ui-avatars.com/api/?name=User&background=111&color=fff&rounded=true&size=64";
+
+/* Affichage du menu */
 function renderMenu(user) {
+
     if (user) {
+
         dropdown.innerHTML = `
             <a href="/profile">Profil</a>
             <a href="/settings">Paramètres</a>
+            <a href="/fr/rizoplay" class="rizoplay-link">RizoPlay</a>
             <a href="#" id="logout">Se déconnecter</a>
         `;
+
+        avatar.src = user.photoURL || DEFAULT_AVATAR;
+        avatar.alt = user.displayName
+            ? "Profil de " + user.displayName
+            : "Profil";
+
     } else {
+
         dropdown.innerHTML = `
             <a href="/login">Se connecter</a>
             <a href="/signup">Créer un compte</a>
+            <a href="/fr/rizoplay" class="rizoplay-link">RizoPlay</a>
         `;
+
+        avatar.src = DEFAULT_AVATAR;
+        avatar.alt = "Profil";
     }
+
 }
 
+/* État de connexion */
 onAuthStateChanged(auth, (user) => {
     renderMenu(user);
-
-    if (user) {
-        statusTxt.textContent = `Content de te revoir, ${user.displayName || 'Joueur'} !`;
-        statusTxt.style.color = "#10b981"; // Vert
-        playBtn.style.display = "inline-block";
-    } else {
-        statusTxt.textContent = "Connecte-toi pour sauvegarder ton score dans le Cloud !";
-        statusTxt.style.color = "#ff3c00"; // Orange/Rouge
-        playBtn.style.display = "inline-block"; // Reste accessible, la page finale gérera la restriction si besoin
-    }
 });
 
-/* GESTION DU MENU DEROULANT */
+/* Menu déroulant */
 avatar.addEventListener("click", (e) => {
     e.stopPropagation();
     dropdown.classList.toggle("show");
 });
 
+/* Fermeture du menu */
 document.addEventListener("click", () => {
     dropdown.classList.remove("show");
 });
 
+/* Déconnexion */
 document.addEventListener("click", async (e) => {
-    if (e.target.id === "logout") {
+
+    if (e.target.closest("#logout")) {
+
         e.preventDefault();
-        await signOut(auth);
-        window.location.reload();
+
+        try {
+            await signOut(auth);
+            window.location.reload();
+        } catch (error) {
+            console.error("Erreur lors de la déconnexion :", error);
+        }
+
     }
+
 });
+
+/* Avatar de secours si l'image ne charge pas */
+avatar.addEventListener("error", () => {
+    avatar.src = DEFAULT_AVATAR;
+});
+
 </script>
 
 </body>
