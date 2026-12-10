@@ -85,6 +85,13 @@
       margin-top: 4px;
     }
 
+    .api-error {
+      color: #ff7b7b;
+      font-size: 13px;
+      margin-top: 6px;
+      word-break: break-word;
+    }
+
     .api-scopes-badges {
       display: flex;
       gap: 6px;
@@ -176,7 +183,7 @@
       <a href="/login" class="btn-action">Se connecter</a>
     </div>
 
-    <div id="apiDashboard" style="display:none;">
+    <div id="apiDashboard">
 
       <div class="card">
         <h1>Paramètres API</h1>
@@ -196,12 +203,12 @@
         <form id="createAppForm">
           <div class="api-form-group">
             <label for="appName">Nom du site ou du jeu</label>
-            <input type="text" id="appName" class="api-input" placeholder="Ex : Mon Jeu BlocPlay" required>
+            <input type="text" id="appName" class="api-input" placeholder="Ex : BlocPlay Contact" required>
           </div>
 
           <div class="api-form-group">
             <label for="redirectUri">URL de redirection (redirectUri)</label>
-            <input type="url" id="redirectUri" class="api-input" placeholder="https://exemple.com/auth/callback" required>
+            <input type="url" id="redirectUri" class="api-input" placeholder="https://bp-contact.github.io/home/" required>
           </div>
 
           <div class="api-form-group">
@@ -238,7 +245,8 @@
             </div>
           </div>
 
-          <button type="submit" class="btn-action">Créer l'application</button>
+          <button type="submit" class="btn-action" id="createAppBtn">Créer l'application</button>
+          <p class="api-error" id="createAppError" style="display:none;"></p>
         </form>
       </div>
 
@@ -371,114 +379,141 @@
 
     async function loadAuthorizedApps(uid) {
       const container = document.getElementById("authorizedAppsList");
-      const snap = await getDocs(collection(db, "users", uid, "authorized_apps"));
+      try {
+        const snap = await getDocs(collection(db, "users", uid, "authorized_apps"));
 
-      if (snap.empty) {
-        container.innerHTML = `<p class="api-meta">Aucune application autorisée.</p>`;
-        return;
-      }
+        if (snap.empty) {
+          container.innerHTML = `<p class="api-meta">Aucune application autorisée.</p>`;
+          return;
+        }
 
-      container.innerHTML = "";
-      snap.forEach((docSnap) => {
-        const data = docSnap.data();
-        const scopes = Array.isArray(data.scopes) ? data.scopes : ["identity"];
+        container.innerHTML = "";
+        snap.forEach((docSnap) => {
+          const data = docSnap.data();
+          const scopes = Array.isArray(data.scopes) ? data.scopes : ["identity"];
 
-        const item = document.createElement("div");
-        item.className = "api-item";
-        item.innerHTML = `
-          <div class="api-item-header">
-            <div>
-              <strong>${escapeHTML(data.appName || docSnap.id)}</strong>
-              <div class="api-scopes-badges">
-                ${scopes.map(s => `<span class="api-badge">${escapeHTML(s)}</span>`).join("")}
+          const item = document.createElement("div");
+          item.className = "api-item";
+          item.innerHTML = `
+            <div class="api-item-header">
+              <div>
+                <strong>${escapeHTML(data.appName || docSnap.id)}</strong>
+                <div class="api-scopes-badges">
+                  ${scopes.map(s => `<span class="api-badge">${escapeHTML(s)}</span>`).join("")}
+                </div>
               </div>
+              <button type="button" class="btn-action secondary" data-revoke="${escapeHTML(docSnap.id)}">Révoquer</button>
             </div>
-            <button type="button" class="btn-action secondary" data-revoke="${escapeHTML(docSnap.id)}">Révoquer</button>
-          </div>
-        `;
+          `;
 
-        item.querySelector("[data-revoke]").addEventListener("click", async () => {
-          await deleteDoc(doc(db, "users", uid, "authorized_apps", docSnap.id));
-          loadAuthorizedApps(uid);
+          item.querySelector("[data-revoke]").addEventListener("click", async () => {
+            await deleteDoc(doc(db, "users", uid, "authorized_apps", docSnap.id));
+            loadAuthorizedApps(uid);
+          });
+
+          container.appendChild(item);
         });
-
-        container.appendChild(item);
-      });
+      } catch (err) {
+        console.error("Erreur loadAuthorizedApps :", err);
+        container.innerHTML = `<p class="api-error">Erreur Firestore : ${escapeHTML(err.message || err)}</p>`;
+      }
     }
 
     document.getElementById("createAppForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return;
+      const errEl = document.getElementById("createAppError");
+      const btn = document.getElementById("createAppBtn");
+      errEl.style.display = "none";
 
-      const name = document.getElementById("appName").value.trim();
-      const redirectUri = document.getElementById("redirectUri").value.trim();
-      const extraScopes = Array.from(document.querySelectorAll('input[name="scope"]:checked')).map(el => el.value);
-      const scopes = ["identity", ...extraScopes];
+      if (!currentUser) {
+        errEl.textContent = "Vous devez être connecté.";
+        errEl.style.display = "block";
+        return;
+      }
 
-      const randomId = crypto.randomUUID().replace(/-/g, "").slice(0, 14);
-      const apiId = `bp_${randomId}`;
+      btn.disabled = true;
+      try {
+        const name = document.getElementById("appName").value.trim();
+        const redirectUri = document.getElementById("redirectUri").value.trim();
+        const extraScopes = Array.from(document.querySelectorAll('input[name="scope"]:checked')).map(el => el.value);
+        const scopes = ["identity", ...extraScopes];
 
-      await setDoc(doc(db, "api_apps", apiId), {
-        name,
-        redirectUri,
-        scopes,
-        ownerUid: currentUser.uid,
-        createdAt: serverTimestamp()
-      });
+        const randomId = crypto.randomUUID().replace(/-/g, "").slice(0, 14);
+        const apiId = `bp_${randomId}`;
 
-      e.target.reset();
-      await loadCreatedApps(currentUser.uid);
+        await setDoc(doc(db, "api_apps", apiId), {
+          name,
+          redirectUri,
+          scopes,
+          ownerUid: currentUser.uid,
+          createdAt: serverTimestamp()
+        });
+
+        e.target.reset();
+        await loadCreatedApps(currentUser.uid);
+      } catch (err) {
+        console.error("Erreur création app :", err);
+        errEl.textContent = "Erreur : " + (err.message || err);
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     async function loadCreatedApps(uid) {
       const container = document.getElementById("createdAppsList");
-      const q = query(collection(db, "api_apps"), where("ownerUid", "==", uid));
-      const snap = await getDocs(q);
+      try {
+        const q = query(collection(db, "api_apps"), where("ownerUid", "==", uid));
+        const snap = await getDocs(q);
 
-      if (snap.empty) {
-        container.innerHTML = `<p class="api-meta">Vous n'avez encore créé aucune application.</p>`;
-        return;
-      }
+        if (snap.empty) {
+          container.innerHTML = `<p class="api-meta">Vous n'avez encore créé aucune application.</p>`;
+          return;
+        }
 
-      container.innerHTML = "";
-      snap.forEach((docSnap) => {
-        const data = docSnap.data();
-        const apiId = docSnap.id;
-        const oauthUrl = `https://blocplay.codeberg.page/api/${apiId}`;
-        const scopes = Array.isArray(data.scopes) ? data.scopes : ["identity"];
+        container.innerHTML = "";
+        snap.forEach((docSnap) => {
+          const data = docSnap.data();
+          const apiId = docSnap.id;
+          const oauthUrl = `https://blocplay.codeberg.page/api/${apiId}`;
+          const scopes = Array.isArray(data.scopes) ? data.scopes : ["identity"];
 
-        const item = document.createElement("div");
-        item.className = "api-item";
-        item.innerHTML = `
-          <div class="api-item-header">
-            <div>
-              <strong>${escapeHTML(data.name)}</strong> <span class="api-meta">(${escapeHTML(apiId)})</span>
-              <div class="api-meta">Redirection : ${escapeHTML(data.redirectUri)}</div>
-              <div class="api-scopes-badges">
-                ${scopes.map(s => `<span class="api-badge">${escapeHTML(s)}</span>`).join("")}
+          const item = document.createElement("div");
+          item.className = "api-item";
+          item.innerHTML = `
+            <div class="api-item-header">
+              <div>
+                <strong>${escapeHTML(data.name)}</strong> <span class="api-meta">(${escapeHTML(apiId)})</span>
+                <div class="api-meta">Redirection : ${escapeHTML(data.redirectUri)}</div>
+                <div class="api-scopes-badges">
+                  ${scopes.map(s => `<span class="api-badge">${escapeHTML(s)}</span>`).join("")}
+                </div>
               </div>
+              <button type="button" class="btn-action secondary" data-delete="${escapeHTML(apiId)}">Supprimer</button>
             </div>
-            <button type="button" class="btn-action secondary" data-delete="${escapeHTML(apiId)}">Supprimer</button>
-          </div>
-          <div class="api-link-row">
-            <input type="text" readonly value="${escapeHTML(oauthUrl)}">
-            <button type="button" class="btn-action" data-copy="${escapeHTML(oauthUrl)}">Copier</button>
-          </div>
-        `;
+            <div class="api-link-row">
+              <input type="text" readonly value="${escapeHTML(oauthUrl)}">
+              <button type="button" class="btn-action" data-copy="${escapeHTML(oauthUrl)}">Copier</button>
+            </div>
+          `;
 
-        item.querySelector("[data-copy]").addEventListener("click", async (ev) => {
-          await navigator.clipboard.writeText(oauthUrl);
-          ev.target.textContent = "Copié !";
-          setTimeout(() => { ev.target.textContent = "Copier"; }, 2000);
+          item.querySelector("[data-copy]").addEventListener("click", async (ev) => {
+            await navigator.clipboard.writeText(oauthUrl);
+            ev.target.textContent = "Copié !";
+            setTimeout(() => { ev.target.textContent = "Copier"; }, 2000);
+          });
+
+          item.querySelector("[data-delete]").addEventListener("click", async () => {
+            await deleteDoc(doc(db, "api_apps", apiId));
+            loadCreatedApps(uid);
+          });
+
+          container.appendChild(item);
         });
-
-        item.querySelector("[data-delete]").addEventListener("click", async () => {
-          await deleteDoc(doc(db, "api_apps", apiId));
-          loadCreatedApps(uid);
-        });
-
-        container.appendChild(item);
-      });
+      } catch (err) {
+        console.error("Erreur loadCreatedApps :", err);
+        container.innerHTML = `<p class="api-error">Erreur Firestore : ${escapeHTML(err.message || err)}</p>`;
+      }
     }
 
     function escapeHTML(text) {
