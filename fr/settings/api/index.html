@@ -1,288 +1,280 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Paramètres API — BlocPlay</title>
-  <meta name="theme-color" content="#0b0f1a">
-  <link rel="icon" href="/logo.ico">
-  <link rel="manifest" href="/manifest.json">
+
+  <title>Paramètres API - BlocPlay</title>
+
   <link rel="stylesheet" href="/style.css">
+  <link rel="icon" type="image/png" href="/img/icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0b0f1a">
+
   <style>
-    body {
-      background-color: #0b0f1a;
-      color: #ffffff;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      margin: 0;
-    }
-    .api-container {
-      max-width: 900px;
-      margin: 40px auto;
-      padding: 0 20px;
-    }
-    .api-header-title {
-      margin-bottom: 8px;
-      font-size: 1.8rem;
-    }
-    .api-subtitle {
-      color: #7f8ca1;
-      margin-bottom: 32px;
-    }
-    .card {
-      background: #13192b;
-      border: 1px solid #1f2942;
-      border-radius: 12px;
-      padding: 24px;
-      margin-bottom: 28px;
-    }
-    .card h2 {
-      margin-top: 0;
-      font-size: 1.25rem;
-      margin-bottom: 16px;
-      border-bottom: 1px solid #1f2942;
-      padding-bottom: 12px;
-    }
-    .form-group {
+    .api-section-desc {
+      opacity: 0.75;
       margin-bottom: 16px;
     }
-    .form-group label {
+
+    .api-form-group {
+      margin-bottom: 15px;
+    }
+
+    .api-form-group label {
       display: block;
       margin-bottom: 6px;
       font-weight: 600;
-      font-size: 0.95rem;
     }
-    .form-control {
+
+    .api-input {
       width: 100%;
-      padding: 10px 14px;
-      background: #0b0f1a;
-      border: 1px solid #2a3552;
+      padding: 10px 12px;
       border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(11, 15, 26, 0.7);
       color: #fff;
-      font-size: 0.95rem;
+      font-size: 14px;
       box-sizing: border-box;
     }
-    .form-control:focus {
-      outline: none;
-      border-color: #5865f2;
-    }
-    .scopes-grid {
+
+    .api-scopes-list {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
       margin-top: 8px;
     }
-    .scope-item {
-      background: #0b0f1a;
-      border: 1px solid #2a3552;
-      border-radius: 8px;
-      padding: 12px;
+
+    .api-scope-option {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(11, 15, 26, 0.5);
       cursor: pointer;
     }
-    .scope-item input {
-      margin-top: 3px;
-      accent-color: #5865f2;
-    }
-    .scope-desc {
-      font-size: 0.82rem;
-      color: #7f8ca1;
+
+    .api-scope-option small {
       display: block;
+      opacity: 0.7;
       margin-top: 2px;
     }
-    .btn-primary {
-      background: #5865f2;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 18px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-    .btn-primary:hover { opacity: 0.9; }
-    .btn-secondary {
-      background: #333b4d;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-secondary:hover { background: #3f495f; }
-    .btn-danger {
-      background: #da373c;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .app-item {
-      background: #0b0f1a;
-      border: 1px solid #2a3552;
+
+    .api-item {
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 10px;
-      padding: 16px;
+      padding: 14px;
       margin-bottom: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      background: rgba(11, 15, 26, 0.45);
     }
-    .app-item-top {
+
+    .api-item-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 10px;
+      flex-wrap: wrap;
     }
-    .badge-scope {
-      display: inline-block;
-      background: #1f2942;
-      color: #b5c0d4;
-      font-size: 0.78rem;
+
+    .api-meta {
+      opacity: 0.75;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .api-scopes-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .api-badge {
+      font-size: 12px;
       padding: 3px 8px;
       border-radius: 6px;
-      margin-right: 6px;
+      background: #333b4d;
+      color: #fff;
     }
-    .oauth-link-box {
+
+    .api-link-row {
       display: flex;
       gap: 8px;
+      margin-top: 10px;
       align-items: center;
-      background: #13192b;
-      padding: 8px 12px;
+    }
+
+    .api-link-row input {
+      flex: 1;
+      padding: 8px 10px;
       border-radius: 8px;
-      border: 1px solid #2a3552;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(11, 15, 26, 0.8);
+      color: #fff;
+      font-size: 13px;
     }
-    .oauth-link-box input {
-      background: transparent;
+
+    .btn-action {
       border: none;
-      color: #7f8ca1;
-      width: 100%;
-      font-family: monospace;
-      font-size: 0.85rem;
+      border-radius: 8px;
+      padding: 9px 16px;
+      background: #5865f2;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
     }
-    .muted-text { color: #7f8ca1; font-size: 0.9rem; }
+
+    .btn-action.secondary {
+      background: #333b4d;
+    }
   </style>
 </head>
+
 <body>
 
   <header>
     <div class="header-content">
-      <a href="/" class="logo"><img src="/img/icon.png" alt="BlocPlay"></a>
+      <a href="/" class="logo">
+        <img src="/img/icon.png" alt="BlocPlay">
+      </a>
       <div class="header-actions">
-        <a href="/search" class="header-button"><img src="/img/searching.png" alt="Recherche"></a>
+        <a href="/search" class="header-button" id="searchBtn">
+          <img src="/img/searching.png" alt="Recherche">
+        </a>
         <div class="profile-menu">
-          <img src="https://ui-avatars.com/api/?name=BP" class="avatar" id="avatar" alt="Profil">
+          <img
+            src="https://ui-avatars.com/api/?name=User&background=111&color=fff&rounded=true&size=64"
+            class="avatar"
+            id="avatar"
+            alt="Profil"
+          >
           <div class="dropdown" id="dropdown"></div>
         </div>
       </div>
     </div>
   </header>
 
-  <main class="api-container">
-    <h1 class="api-header-title">Paramètres API & Développeurs</h1>
-    <p class="api-subtitle">Gérez vos applications connectées et intégrez « Se connecter avec BlocPlay » sur vos sites et jeux.</p>
+  <div id="searchOverlay" class="search-overlay">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Rechercher sur BlocPlay..." autocomplete="off">
+      <button id="closeSearch" class="search-close">✕</button>
+    </div>
+    <div id="searchResults" class="search-results"></div>
+  </div>
 
-    <div id="auth-warning" class="card" style="display: none;">
-      <p>Vous devez être connecté à votre compte BlocPlay pour accéder à cette page.</p>
-      <a href="/login" class="btn-primary" style="display:inline-block;text-decoration:none;">Se connecter</a>
+  <main class="container">
+
+    <div id="authRequiredCard" class="card" style="display:none; text-align:center;">
+      <h1>Connexion requise</h1>
+      <p class="api-section-desc">Connectez-vous à votre compte BlocPlay pour gérer vos applications API.</p>
+      <a href="/login" class="btn-action">Se connecter</a>
     </div>
 
-    <div id="api-content" style="display: none;">
-      <!-- 1. Applications autorisées -->
-      <section class="card">
-        <h2>Applications autorisées</h2>
-        <p class="muted-text">Ces applications tierces ont accès aux informations de votre compte BlocPlay.</p>
-        <div id="authorized-apps-list"><p class="muted-text">Chargement...</p></div>
-      </section>
+    <div id="apiDashboard" style="display:none;">
 
-      <!-- 2. Créer une application -->
-      <section class="card">
-        <h2>Créer une application OAuth2</h2>
-        <form id="create-app-form">
-          <div class="form-group">
-            <label for="app-name">Nom du site ou du jeu</label>
-            <input type="text" id="app-name" class="form-control" placeholder="Ex: Mon Super Jeu" required>
+      <div class="card">
+        <h1>Paramètres API</h1>
+        <p class="api-section-desc">Gérez vos autorisations d'accès et créez vos applications « Se connecter avec BlocPlay ».</p>
+      </div>
+
+      <div class="card">
+        <h2>Applications autorisées</h2>
+        <p class="api-section-desc">Applications tierces ayant accès à certaines données de votre compte.</p>
+        <div id="authorizedAppsList">
+          <p class="api-meta">Chargement...</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Créer une application API</h2>
+        <form id="createAppForm">
+          <div class="api-form-group">
+            <label for="appName">Nom du site ou du jeu</label>
+            <input type="text" id="appName" class="api-input" placeholder="Ex : Mon Jeu BlocPlay" required>
           </div>
-          <div class="form-group">
-            <label for="redirect-uri">URL de redirection (Callback URI)</label>
-            <input type="url" id="redirect-uri" class="form-control" placeholder="https://monsite.com/callback" required>
+
+          <div class="api-form-group">
+            <label for="redirectUri">URL de redirection (redirectUri)</label>
+            <input type="url" id="redirectUri" class="api-input" placeholder="https://exemple.com/auth/callback" required>
           </div>
-          <div class="form-group">
-            <label>Permissions demandées (Scopes)</label>
-            <div class="scopes-grid">
-              <label class="scope-item">
+
+          <div class="api-form-group">
+            <label>Permissions demandées</label>
+            <div class="api-scopes-list">
+              <label class="api-scope-option">
                 <input type="checkbox" checked disabled>
                 <div>
-                  <strong>Identité (Obligatoire)</strong>
-                  <span class="scope-desc">Pseudo, ID BlocPlay et statut RizoPlay.</span>
+                  <strong>Identité (obligatoire)</strong>
+                  <small>Pseudo, ID BlocPlay et statut RizoPlay</small>
                 </div>
               </label>
-              <label class="scope-item">
-                <input type="checkbox" name="scopes" value="avatar">
+              <label class="api-scope-option">
+                <input type="checkbox" name="scope" value="avatar">
                 <div>
                   <strong>Avatar</strong>
-                  <span class="scope-desc">Lien vers votre photo de profil.</span>
+                  <small>Lien vers votre photo de profil</small>
                 </div>
               </label>
-              <label class="scope-item">
-                <input type="checkbox" name="scopes" value="email">
+              <label class="api-scope-option">
+                <input type="checkbox" name="scope" value="email">
                 <div>
                   <strong>Adresse e-mail</strong>
-                  <span class="scope-desc">Votre e-mail associé au compte.</span>
+                  <small>Votre e-mail de compte</small>
                 </div>
               </label>
-              <label class="scope-item">
-                <input type="checkbox" name="scopes" value="friends">
+              <label class="api-scope-option">
+                <input type="checkbox" name="scope" value="friends">
                 <div>
-                  <strong>Liste d'amis</strong>
-                  <span class="scope-desc">Identifiants de vos amis BlocPlay.</span>
+                  <strong>Amis</strong>
+                  <small>Liste des UID de vos amis</small>
                 </div>
               </label>
             </div>
           </div>
-          <button type="submit" class="btn-primary">Générer l'application</button>
-        </form>
-      </section>
 
-      <!-- 3. Mes applications créées -->
-      <section class="card">
+          <button type="submit" class="btn-action">Créer l'application</button>
+        </form>
+      </div>
+
+      <div class="card">
         <h2>Mes applications créées</h2>
-        <div id="created-apps-list"><p class="muted-text">Chargement...</p></div>
-      </section>
+        <div id="createdAppsList">
+          <p class="api-meta">Chargement...</p>
+        </div>
+      </div>
+
     </div>
+
   </main>
 
   <footer class="site-footer">
     <div class="footer-content">
       <div class="footer-column">
         <h3>BlocPlay</h3>
-        <a href="/">Accueil</a>
-        <a href="/search">Explorer</a>
+        <p>La plateforme de jeux créée par et pour les gamers.</p>
       </div>
       <div class="footer-column">
         <h3>À propos</h3>
-        <a href="/about">À propos</a>
-        <a href="/license">Licence</a>
-        <a href="https://trustpilot.com" target="_blank" rel="noopener">Trustpilot</a>
+        <a href="/about">À propos de BlocPlay</a>
+        <a href="/license">Licences</a>
+        <a href="https://fr.trustpilot.com/review/blocplay-beta.github.io">Trustpilot</a>
       </div>
       <div class="footer-column">
         <h3>Nous contacter</h3>
-        <a href="mailto:blocplaystudios@gmail.com">blocplaystudios@gmail.com</a>
-        <a href="https://discord.gg" target="_blank" rel="noopener">Discord</a>
+        <a href="mailto:blocplaystudios@gmail.com">E-Mail</a>
+        <a href="https://discord.gg/QfreSq3t7E">Discord</a>
       </div>
     </div>
-    <div class="footer-bottom">BlocPlay Studios™</div>
+    <div class="footer-bottom">
+      BlocPlay Studios™
+    </div>
   </footer>
-
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/service-worker.js').catch(() => {});
-    }
-  </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -304,93 +296,127 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const avatarEl = document.getElementById("avatar");
-    const dropdownEl = document.getElementById("dropdown");
-    const authWarning = document.getElementById("auth-warning");
-    const apiContent = document.getElementById("api-content");
+    const avatar = document.getElementById("avatar");
+    const dropdown = document.getElementById("dropdown");
+    const authRequiredCard = document.getElementById("authRequiredCard");
+    const apiDashboard = document.getElementById("apiDashboard");
+
     let currentUser = null;
 
-    avatarEl.addEventListener("click", () => {
-      dropdownEl.classList.toggle("active");
+    async function renderMenu(user) {
+      if (user) {
+        dropdown.innerHTML = `
+          <a href="/profile">Profil</a>
+          <a href="/settings">Paramètres</a>
+          <a href="/rizoplay">RizoPlay</a>
+          <a href="#" id="logout">Se déconnecter</a>
+        `;
+
+        const name = user.displayName || user.email?.split("@")[0] || "User";
+        let photoURL = "";
+
+        try {
+          const userSnap = await getDoc(doc(db, "users", user.uid));
+          if (userSnap.exists()) {
+            const data = userSnap.data();
+            photoURL = data.photoURL || data.avatar || "";
+          }
+        } catch (err) {
+          console.error("Erreur chargement photo :", err);
+        }
+
+        if (!photoURL) photoURL = user.photoURL || "";
+        avatar.src = photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=111&color=fff&rounded=true&size=64`;
+      } else {
+        dropdown.innerHTML = `
+          <a href="/login">Se connecter</a>
+          <a href="/signup">Créer un compte</a>
+        `;
+        avatar.src = "https://ui-avatars.com/api/?name=User&background=111&color=fff&rounded=true&size=64";
+      }
+    }
+
+    avatar.addEventListener("click", (e) => {
+      e.stopPropagation();
+      dropdown.classList.toggle("show");
+    });
+
+    document.addEventListener("click", () => {
+      dropdown.classList.remove("show");
+    });
+
+    document.addEventListener("click", async (e) => {
+      if (e.target.id === "logout") {
+        e.preventDefault();
+        await signOut(auth);
+        window.location.reload();
+      }
     });
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
+      await renderMenu(user);
+
       if (!user) {
-        authWarning.style.display = "block";
-        apiContent.style.display = "none";
-        dropdownEl.innerHTML = `<a href="/login">Connexion</a>`;
+        authRequiredCard.style.display = "block";
+        apiDashboard.style.display = "none";
         return;
       }
 
-      authWarning.style.display = "none";
-      apiContent.style.display = "block";
-
-      // Charger profil utilisateur
-      const userSnap = await getDoc(doc(db, "users", user.uid));
-      const userData = userSnap.exists() ? userSnap.data() : {};
-      const photo = userData.photoURL || userData.avatar || user.photoURL;
-      if (photo) avatarEl.src = photo;
-
-      dropdownEl.innerHTML = `
-        <a href="/profile">Profil</a>
-        <a href="/settings">Paramètres</a>
-        <a href="/rizoplay">RizoPlay</a>
-        <a href="#" id="logout">Déconnexion</a>
-      `;
-      document.getElementById("logout").addEventListener("click", async (e) => {
-        e.preventDefault();
-        await signOut(auth);
-        window.location.href = "/";
-      });
+      authRequiredCard.style.display = "none";
+      apiDashboard.style.display = "block";
 
       await Promise.all([loadAuthorizedApps(user.uid), loadCreatedApps(user.uid)]);
     });
 
-    // 1. Lister les applications autorisées
     async function loadAuthorizedApps(uid) {
-      const container = document.getElementById("authorized-apps-list");
+      const container = document.getElementById("authorizedAppsList");
       const snap = await getDocs(collection(db, "users", uid, "authorized_apps"));
+
       if (snap.empty) {
-        container.innerHTML = `<p class="muted-text">Aucune application autorisée pour le moment.</p>`;
+        container.innerHTML = `<p class="api-meta">Aucune application autorisée.</p>`;
         return;
       }
+
       container.innerHTML = "";
       snap.forEach((docSnap) => {
         const data = docSnap.data();
-        const scopesHtml = (data.scopes || ["identity"]).map(s => `<span class="badge-scope">${s}</span>`).join("");
-        const div = document.createElement("div");
-        div.className = "app-item";
-        div.innerHTML = `
-          <div class="app-item-top">
+        const scopes = Array.isArray(data.scopes) ? data.scopes : ["identity"];
+
+        const item = document.createElement("div");
+        item.className = "api-item";
+        item.innerHTML = `
+          <div class="api-item-header">
             <div>
-              <strong>${escapeHtml(data.appName || docSnap.id)}</strong>
-              <div style="margin-top:6px;">${scopesHtml}</div>
+              <strong>${escapeHTML(data.appName || docSnap.id)}</strong>
+              <div class="api-scopes-badges">
+                ${scopes.map(s => `<span class="api-badge">${escapeHTML(s)}</span>`).join("")}
+              </div>
             </div>
-            <button class="btn-danger" data-revoke="${docSnap.id}">Révoquer l'accès</button>
+            <button type="button" class="btn-action secondary" data-revoke="${escapeHTML(docSnap.id)}">Révoquer</button>
           </div>
         `;
-        div.querySelector("[data-revoke]").addEventListener("click", async () => {
-          if (!confirm("Voulez-vous vraiment révoquer l'accès à cette application ?")) return;
+
+        item.querySelector("[data-revoke]").addEventListener("click", async () => {
           await deleteDoc(doc(db, "users", uid, "authorized_apps", docSnap.id));
           loadAuthorizedApps(uid);
         });
-        container.appendChild(div);
+
+        container.appendChild(item);
       });
     }
 
-    // 2. Créer une application API
-    document.getElementById("create-app-form").addEventListener("submit", async (e) => {
+    document.getElementById("createAppForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser) return;
 
-      const name = document.getElementById("app-name").value.trim();
-      const redirectUri = document.getElementById("redirect-uri").value.trim();
-      const checkedScopes = Array.from(document.querySelectorAll('input[name="scopes"]:checked')).map(cb => cb.value);
-      const scopes = ["identity", ...checkedScopes];
+      const name = document.getElementById("appName").value.trim();
+      const redirectUri = document.getElementById("redirectUri").value.trim();
+      const extraScopes = Array.from(document.querySelectorAll('input[name="scope"]:checked')).map(el => el.value);
+      const scopes = ["identity", ...extraScopes];
 
-      const randomPart = crypto.randomUUID().replace(/-/g, "").slice(0, 16);
-      const apiId = `bp_${randomPart}`;
+      const randomId = crypto.randomUUID().replace(/-/g, "").slice(0, 14);
+      const apiId = `bp_${randomId}`;
 
       await setDoc(doc(db, "api_apps", apiId), {
         name,
@@ -404,14 +430,13 @@
       await loadCreatedApps(currentUser.uid);
     });
 
-    // 3. Lister et supprimer les applications créées
     async function loadCreatedApps(uid) {
-      const container = document.getElementById("created-apps-list");
+      const container = document.getElementById("createdAppsList");
       const q = query(collection(db, "api_apps"), where("ownerUid", "==", uid));
       const snap = await getDocs(q);
 
       if (snap.empty) {
-        container.innerHTML = `<p class="muted-text">Vous n'avez créé aucune application.</p>`;
+        container.innerHTML = `<p class="api-meta">Vous n'avez encore créé aucune application.</p>`;
         return;
       }
 
@@ -420,46 +445,84 @@
         const data = docSnap.data();
         const apiId = docSnap.id;
         const oauthUrl = `https://blocplay.codeberg.page/api/${apiId}`;
-        const scopesHtml = (data.scopes || []).map(s => `<span class="badge-scope">${s}</span>`).join("");
+        const scopes = Array.isArray(data.scopes) ? data.scopes : ["identity"];
 
-        const div = document.createElement("div");
-        div.className = "app-item";
-        div.innerHTML = `
-          <div class="app-item-top">
+        const item = document.createElement("div");
+        item.className = "api-item";
+        item.innerHTML = `
+          <div class="api-item-header">
             <div>
-              <strong>${escapeHtml(data.name)}</strong> <span class="muted-text">(${apiId})</span>
-              <div class="muted-text" style="font-size:0.82rem;margin-top:4px;">Redirection : ${escapeHtml(data.redirectUri)}</div>
-              <div style="margin-top:6px;">${scopesHtml}</div>
+              <strong>${escapeHTML(data.name)}</strong> <span class="api-meta">(${escapeHTML(apiId)})</span>
+              <div class="api-meta">Redirection : ${escapeHTML(data.redirectUri)}</div>
+              <div class="api-scopes-badges">
+                ${scopes.map(s => `<span class="api-badge">${escapeHTML(s)}</span>`).join("")}
+              </div>
             </div>
-            <button class="btn-danger" data-delete="${apiId}">Supprimer</button>
+            <button type="button" class="btn-action secondary" data-delete="${escapeHTML(apiId)}">Supprimer</button>
           </div>
-          <div class="oauth-link-box">
-            <input type="text" readonly value="${oauthUrl}">
-            <button type="button" class="btn-secondary" data-copy="${oauthUrl}">Copier</button>
+          <div class="api-link-row">
+            <input type="text" readonly value="${escapeHTML(oauthUrl)}">
+            <button type="button" class="btn-action" data-copy="${escapeHTML(oauthUrl)}">Copier</button>
           </div>
         `;
 
-        div.querySelector("[data-copy]").addEventListener("click", (ev) => {
-          navigator.clipboard.writeText(oauthUrl);
+        item.querySelector("[data-copy]").addEventListener("click", async (ev) => {
+          await navigator.clipboard.writeText(oauthUrl);
           ev.target.textContent = "Copié !";
-          setTimeout(() => (ev.target.textContent = "Copier"), 2000);
+          setTimeout(() => { ev.target.textContent = "Copier"; }, 2000);
         });
 
-        div.querySelector("[data-delete]").addEventListener("click", async () => {
-          if (!confirm(`Supprimer définitivement l'application "${data.name}" ?`)) return;
+        item.querySelector("[data-delete]").addEventListener("click", async () => {
           await deleteDoc(doc(db, "api_apps", apiId));
           loadCreatedApps(uid);
         });
 
-        container.appendChild(div);
+        container.appendChild(item);
       });
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+    function escapeHTML(text) {
+      const div = document.createElement("div");
+      div.textContent = String(text);
+      return div.innerHTML;
     }
   </script>
+
+  <script>
+    const searchBtn = document.getElementById("searchBtn");
+    const searchOverlay = document.getElementById("searchOverlay");
+    const searchInput = document.getElementById("searchInput");
+    const searchResults = document.getElementById("searchResults");
+    const closeSearch = document.getElementById("closeSearch");
+
+    if (searchBtn) {
+      searchBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        searchOverlay.classList.add("show");
+        searchInput.focus();
+      });
+    }
+
+    closeSearch.addEventListener("click", () => {
+      searchOverlay.classList.remove("show");
+      searchInput.value = "";
+      searchResults.innerHTML = "";
+    });
+
+    searchOverlay.addEventListener("click", (e) => {
+      if (e.target === searchOverlay) {
+        searchOverlay.classList.remove("show");
+        searchInput.value = "";
+        searchResults.innerHTML = "";
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js");
+      });
+    }
+  </script>
+
 </body>
 </html>
